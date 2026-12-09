@@ -71,6 +71,104 @@
           <span id="ranking-status-pill" class="pill">Standby</span>
         </div>
 
+        <div id="final-trophy-stage" class="final-trophy-stage hidden" aria-label="Celebration animation">
+          <svg class="final-trophy-svg" viewBox="0 0 240 175" width="240" height="175" role="img" aria-label="Smiling cartoon figure waving a golden Oscar figurine with a horned helmet">
+            <defs>
+              <linearGradient id="oscarGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffe57f"/>
+                <stop offset="45%" stop-color="#f5b700"/>
+                <stop offset="100%" stop-color="#c98200"/>
+              </linearGradient>
+              <linearGradient id="pedestalDark" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#2b384c"/>
+                <stop offset="100%" stop-color="#142030"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Soft ground shadow -->
+            <ellipse cx="105" cy="162" rx="46" ry="7" fill="#e5e9f0"/>
+
+            <!-- Floating gold sparkles -->
+            <g class="trophy-sparkle sparkle-1" fill="#f5b700">
+              <path d="M188 22 L190.5 29 L197.5 31.5 L190.5 34 L188 41 L185.5 34 L178.5 31.5 L185.5 29 Z"/>
+            </g>
+            <g class="trophy-sparkle sparkle-2" fill="#c8102e">
+              <path d="M132 16 L133.8 21 L138.8 22.8 L133.8 24.6 L132 29.6 L130.2 24.6 L125.2 22.8 L130.2 21 Z"/>
+            </g>
+            <g class="trophy-sparkle sparkle-3" fill="#f5b700">
+              <path d="M210 68 L211.8 72.5 L216.3 74.3 L211.8 76.1 L210 80.6 L208.2 76.1 L203.7 74.3 L208.2 72.5 Z"/>
+            </g>
+
+            <!-- Minimalist smiling cartoon figure -->
+            <g class="cartoon-figure">
+              <!-- Legs -->
+              <path d="M95 138 L92 158" stroke="#142030" stroke-width="5" stroke-linecap="round"/>
+              <path d="M115 138 L118 158" stroke="#142030" stroke-width="5" stroke-linecap="round"/>
+              <!-- Shoes -->
+              <ellipse cx="89" cy="159" rx="7" ry="3.5" fill="#142030"/>
+              <ellipse cx="121" cy="159" rx="7" ry="3.5" fill="#142030"/>
+
+              <!-- Left arm resting cheerfully -->
+              <path d="M84 106 Q66 116 74 130" fill="none" stroke="#142030" stroke-width="5" stroke-linecap="round"/>
+
+              <!-- Torso (minimalist Dannebrog red sweater) -->
+              <rect x="83" y="96" width="44" height="44" rx="18" fill="#c8102e" stroke="#142030" stroke-width="3.2"/>
+              <!-- Subtle Nordic cross accent on sweater -->
+              <line x1="97" y1="98" x2="97" y2="138" stroke="#ffffff" stroke-width="3.2" opacity="0.9"/>
+              <line x1="85" y1="115" x2="125" y2="115" stroke="#ffffff" stroke-width="3.2" opacity="0.9"/>
+
+              <!-- Head -->
+              <circle cx="105" cy="68" r="24" fill="#fff4e6" stroke="#142030" stroke-width="3.2"/>
+              <!-- Simple hair tuft -->
+              <path d="M96 45 Q104 37 110 44 Q115 39 117 46" fill="none" stroke="#142030" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Rosy cheeks -->
+              <circle cx="91" cy="72" r="3.6" fill="#f9a8b8" opacity="0.75"/>
+              <circle cx="119" cy="72" r="3.6" fill="#f9a8b8" opacity="0.75"/>
+              <!-- Eyes -->
+              <g class="cartoon-eyes">
+                <circle cx="97" cy="65" r="2.7" fill="#142030"/>
+                <circle cx="113" cy="65" r="2.7" fill="#142030"/>
+              </g>
+              <!-- Happy smile -->
+              <path d="M96 74 Q105 83 114 74" fill="none" stroke="#142030" stroke-width="3" stroke-linecap="round"/>
+
+              <!-- Waving right arm holding the golden horned-helmet Oscar figurine -->
+              <g class="waving-arm">
+                <!-- Raised arm -->
+                <path d="M126 104 Q146 96 158 79" fill="none" stroke="#142030" stroke-width="5" stroke-linecap="round"/>
+
+                <!-- Golden Oscar-style statuette with horned Viking helmet -->
+                <g class="oscar-statuette" transform="translate(164, 52) rotate(10)">
+                  <!-- Base pedestal -->
+                  <rect x="-10" y="24" width="20" height="7" rx="2" fill="url(#pedestalDark)" stroke="#142030" stroke-width="2"/>
+                  <rect x="-7" y="20" width="14" height="5" rx="1.5" fill="url(#oscarGold)" stroke="#8a5a00" stroke-width="1.6"/>
+                  <!-- Oscar silhouette body (legs + tapered torso) -->
+                  <path d="M-4 20 L-6 1 L6 1 L4 20 Z" fill="url(#oscarGold)" stroke="#8a5a00" stroke-width="1.8" stroke-linejoin="round"/>
+                  <!-- Crossed Oscar arms / shoulders -->
+                  <path d="M-8 3 Q0 -1 8 3 L6 11 Q0 13 -6 11 Z" fill="url(#oscarGold)" stroke="#8a5a00" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path d="M-4 6 L4 9 M4 6 L-4 9" stroke="#8a5a00" stroke-width="1.3" stroke-linecap="round"/>
+                  <!-- Golden Oscar head -->
+                  <circle cx="0" cy="-7" r="6.5" fill="url(#oscarGold)" stroke="#8a5a00" stroke-width="1.8"/>
+                  <!-- Shiny highlight -->
+                  <line x1="-2" y1="3" x2="-1.5" y2="16" stroke="#fff8d6" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
+
+                  <!-- Horned Viking helmet on the Oscar figurine -->
+                  <!-- Left & right curved ivory horns -->
+                  <path d="M-6 -10 Q-16 -13 -13 -24 Q-10 -17 -5 -13 Z" fill="#fffdf7" stroke="#142030" stroke-width="1.6" stroke-linejoin="round"/>
+                  <path d="M6 -10 Q16 -13 13 -24 Q10 -17 5 -13 Z" fill="#fffdf7" stroke="#142030" stroke-width="1.6" stroke-linejoin="round"/>
+                  <!-- Golden helmet dome & rim -->
+                  <path d="M-7.5 -9 A7.5 7.5 0 0 1 7.5 -9 Z" fill="url(#oscarGold)" stroke="#142030" stroke-width="1.7" stroke-linejoin="round"/>
+                  <line x1="-8" y1="-9" x2="8" y2="-9" stroke="#142030" stroke-width="2" stroke-linecap="round"/>
+                </g>
+
+                <!-- Hand gripping the trophy base -->
+                <circle cx="159" cy="78" r="5" fill="#fff4e6" stroke="#142030" stroke-width="2.6"/>
+              </g>
+            </g>
+          </svg>
+          <p id="final-trophy-caption" class="final-trophy-caption"></p>
+        </div>
+
         <ol id="ranking-list" class="ranking-list"></ol>
         <div id="ranking-empty" class="empty-state hidden">No participants yet.</div>
       </article>

@@ -231,6 +231,8 @@ class QuizEngineTest {
         engine.registerParticipant("Niels")
 
         assertEquals(30, engine.adminState().questionDurationSeconds)
+        engine.setQuestionDurationSeconds(1)
+        assertEquals(1, engine.adminState().questionDurationSeconds)
         engine.setQuestionDurationSeconds(60)
         assertEquals(60, engine.adminState().questionDurationSeconds)
 

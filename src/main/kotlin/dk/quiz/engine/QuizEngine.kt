@@ -464,7 +464,7 @@ class QuizEngine(
     companion object {
         const val MAX_NICKNAME_LENGTH = 30
         const val DEFAULT_QUESTION_DURATION_SECONDS = 30
-        const val MIN_DURATION_SECONDS = 5
+        const val MIN_DURATION_SECONDS = 1
         const val MAX_DURATION_SECONDS = 120
 
         val DANISH_WRONG_ANSWER_QUIPS: List<String> = listOf(

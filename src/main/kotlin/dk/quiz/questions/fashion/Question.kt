@@ -8,7 +8,7 @@ val question = multipleChoiceQuestion(id = "fashion") {
 
         From the Bronze Age to the Renaissance, Danish history is packed with surprisingly bold fashion choices—and one very famous pop-culture myth.
 
-        ## Which of these did Danes in the past **not** wear?
+        ## Which of these did Danes in the past **NOT** wear?
     """
 
     options {

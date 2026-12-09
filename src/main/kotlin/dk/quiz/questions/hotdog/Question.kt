@@ -8,7 +8,7 @@ val question = multipleChoiceQuestion(id = "hotdog") {
 
         Street-side *pølsevogne* (sausage wagons) have been a beloved part of Danish street food culture since 1921. Ordering a classic Danish hot dog *"med det hele"* (with everything) comes loaded with very specific toppings—quite different from a classic New York–style street dog.
 
-        ## Which of these toppings does **not** belong on a traditional Danish hot dog?
+        ## Which of these toppings does **NOT** belong on a traditional Danish hot dog?
     """
 
     options {

@@ -6,7 +6,7 @@ val question = multipleChoiceQuestion(id = "innovation") {
     prompt = """
         # Innovation
 
-        ## Which of these was **not** invented by Danes?
+        ## Which of these was **NOT** invented by Danes?
     """
 
     options {

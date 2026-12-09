@@ -21,6 +21,8 @@
   const rankingTitle = document.getElementById("ranking-title");
   const rankingSubtitle = document.getElementById("ranking-subtitle");
   const rankingStatusPill = document.getElementById("ranking-status-pill");
+  const finalTrophyStage = document.getElementById("final-trophy-stage");
+  const finalTrophyCaption = document.getElementById("final-trophy-caption");
   const rankingList = document.getElementById("ranking-list");
   const rankingEmpty = document.getElementById("ranking-empty");
 
@@ -194,14 +196,25 @@
       rankingSubtitle.textContent = "All questions have been completed!";
       rankingStatusPill.textContent = "Finished";
       rankingStatusPill.className = "pill complete";
+      finalTrophyStage.classList.remove("hidden");
+      const winners = (state.ranking || []).filter((e) => e.rank === 1);
+      if (winners.length === 1) {
+        finalTrophyCaption.textContent = `Champion: ${winners[0].nickname}!`;
+      } else if (winners.length > 1) {
+        finalTrophyCaption.textContent = `Champions: ${winners.map((w) => w.nickname).join(" & ")}!`;
+      } else {
+        finalTrophyCaption.textContent = "Thanks for playing!";
+      }
     } else if (state.completedCount === 0) {
       rankingSubtitle.textContent = "Waiting for the host to start the first question...";
       rankingStatusPill.textContent = "Waiting";
       rankingStatusPill.className = "pill";
+      finalTrophyStage.classList.add("hidden");
     } else {
       rankingSubtitle.textContent = "Waiting for the next question...";
       rankingStatusPill.textContent = "Standby";
       rankingStatusPill.className = "pill";
+      finalTrophyStage.classList.add("hidden");
     }
 
     rankingList.innerHTML = "";

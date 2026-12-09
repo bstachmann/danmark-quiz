@@ -8,7 +8,7 @@ val question = multipleChoiceQuestion(id = "snake") {
 
         Denmark's northern climate isn't famous for reptiles, yet several well-known "snakes" call the country home—both in nature and in the capital.
 
-        ## Which kind of snake is **not** native to Denmark?
+        ## Which kind of snake is **NOT** native to Denmark?
     """
 
     options {
