@@ -18,6 +18,7 @@
   const resetConfirmBtn = document.getElementById("reset-confirm-btn");
 
   const timerWrap = document.getElementById("admin-timer-wrap");
+  const adminRunningLabel = document.getElementById("admin-running-label");
   const adminTimer = document.getElementById("admin-timer");
   const adminProgressBar = document.getElementById("admin-progress-bar");
 
@@ -220,8 +221,12 @@
     if (state.isRunning) {
       startCancelBtn.textContent = "Cancel Question";
       startCancelBtn.className = "btn btn-danger";
-      answeredPill.textContent = `${state.answeredCount} / ${state.participantCount} answered`;
+      const allAnswered = state.participantCount > 0 && state.answeredCount >= state.participantCount;
+      const ratioText = `${state.answeredCount}/${state.participantCount} answered`;
+      answeredPill.textContent = ratioText;
+      answeredPill.className = "pill " + (allAnswered ? "complete" : "running");
       answeredPill.classList.remove("hidden");
+      adminRunningLabel.textContent = `Question running — ${ratioText}`;
       timerWrap.classList.remove("hidden");
       startCountdown(state.remainingMs, state.durationMs);
     } else if (state.showingExplanation) {
