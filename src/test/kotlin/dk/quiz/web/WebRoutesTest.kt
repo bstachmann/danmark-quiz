@@ -48,15 +48,15 @@ class WebRoutesTest {
             assertTrue(jsRes.bodyAsText().contains("/api/events"))
 
             // Serve per-question image assets and reject traversal
-            val jpgRes = client.get("/api/questions/q01-capital/assets/aarhus.jpg")
+            val jpgRes = client.get("/api/questions/010-capital/assets/aarhus.jpg")
             assertEquals(HttpStatusCode.OK, jpgRes.status)
             assertEquals(ContentType.Image.JPEG, jpgRes.contentType()?.withoutParameters())
 
-            val svgRes = client.get("/api/questions/q02-flag/assets/dannebrog.svg")
+            val svgRes = client.get("/api/questions/020-flag/assets/dannebrog.svg")
             assertEquals(HttpStatusCode.OK, svgRes.status)
             assertEquals(ContentType.Image.SVG, svgRes.contentType()?.withoutParameters())
 
-            val traversalRes = client.get("/api/questions/q01-capital/assets/../q02_flag/dannebrog.svg")
+            val traversalRes = client.get("/api/questions/010-capital/assets/../020_flag/dannebrog.svg")
             assertEquals(HttpStatusCode.NotFound, traversalRes.status)
 
             // Initially no nickname cookie
@@ -145,6 +145,19 @@ class WebRoutesTest {
             val afterCancel = cancelRes.body<AdminStateDto>()
             assertFalse(afterCancel.isRunning)
             assertEquals(q3Id, afterCancel.selectedQuestionId)
+
+            // Complete Q3 -> shows explanation until POST /api/admin/next advances to Q4
+            val runId = engine.startCurrentQuestion()
+            assertTrue(engine.finishRun(runId))
+            val completedState = client.get("/api/admin/state").body<AdminStateDto>()
+            assertTrue(completedState.showingExplanation)
+            assertEquals(q3Id, completedState.selectedQuestionId)
+
+            val nextRes = client.post("/api/admin/next")
+            assertEquals(HttpStatusCode.OK, nextRes.status)
+            val nextState = nextRes.body<AdminStateDto>()
+            assertFalse(nextState.showingExplanation)
+            assertEquals(QuizRegistry.allQuestions[3].id, nextState.selectedQuestionId)
 
             // Update question duration slider
             val durationRes = client.post("/api/admin/duration") {

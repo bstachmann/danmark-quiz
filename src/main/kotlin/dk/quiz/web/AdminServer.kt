@@ -91,6 +91,11 @@ fun Application.configureAdminServer(engine: QuizEngine) {
             call.respond(engine.adminState())
         }
 
+        post("/api/admin/next") {
+            engine.nextQuestion()
+            call.respond(engine.adminState())
+        }
+
         post("/api/admin/reset") {
             engine.resetQuiz()
             call.respond(engine.adminState())

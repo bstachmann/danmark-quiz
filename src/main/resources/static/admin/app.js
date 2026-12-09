@@ -21,6 +21,8 @@
   const adminTimer = document.getElementById("admin-timer");
   const adminProgressBar = document.getElementById("admin-progress-bar");
 
+  const previewEyebrow = document.getElementById("preview-eyebrow");
+  const previewCorrect = document.getElementById("preview-correct");
   const previewPrompt = document.getElementById("preview-prompt");
   const previewOptions = document.getElementById("preview-options");
 
@@ -30,7 +32,7 @@
   const scoreTbody = document.getElementById("score-tbody");
 
   let currentState = null;
-  let lastPreviewQuestionId = null;
+  let lastPreviewKey = null;
   let isDraggingSlider = false;
   let eventSource = null;
   let timerInterval = null;
@@ -114,7 +116,12 @@
   startCancelBtn.addEventListener("click", async () => {
     if (!currentState) return;
     adminError.textContent = "";
-    const endpoint = currentState.isRunning ? "/api/admin/cancel" : "/api/admin/start";
+    let endpoint = "/api/admin/start";
+    if (currentState.isRunning) {
+      endpoint = "/api/admin/cancel";
+    } else if (currentState.showingExplanation) {
+      endpoint = "/api/admin/next";
+    }
     try {
       const res = await fetch(endpoint, { method: "POST" });
       const data = await res.json();
@@ -217,6 +224,12 @@
       answeredPill.classList.remove("hidden");
       timerWrap.classList.remove("hidden");
       startCountdown(state.remainingMs, state.durationMs);
+    } else if (state.showingExplanation) {
+      startCancelBtn.textContent = "Next";
+      startCancelBtn.className = "btn btn-primary";
+      answeredPill.classList.add("hidden");
+      timerWrap.classList.add("hidden");
+      stopCountdown();
     } else {
       startCancelBtn.textContent = "Start Question";
       startCancelBtn.className = "btn btn-primary";
@@ -225,27 +238,48 @@
       stopCountdown();
     }
 
-    // Current question preview (only rebuild DOM when selected question changes to avoid image flicker)
+    // Current question preview: show explanation after completion until Next is clicked
     const selectedQ = state.questions.find((q) => q.id === state.selectedQuestionId);
-    if (selectedQ && lastPreviewQuestionId !== selectedQ.id) {
-      lastPreviewQuestionId = selectedQ.id;
-      previewPrompt.innerHTML = selectedQ.promptHtml || "";
-      previewOptions.innerHTML = "";
-      for (const opt of selectedQ.options) {
-        const chip = document.createElement("div");
-        chip.className = "admin-option-chip" + (opt.isCorrect ? " correct" : "");
-        if (opt.imageUrl) {
-          const img = document.createElement("img");
-          img.className = "admin-option-thumb";
-          img.src = opt.imageUrl;
-          img.alt = opt.text;
-          chip.appendChild(img);
+    const previewKey = selectedQ ? `${selectedQ.id}:${state.showingExplanation}` : null;
+    if (selectedQ && lastPreviewKey !== previewKey) {
+      lastPreviewKey = previewKey;
+      if (state.showingExplanation) {
+        previewEyebrow.textContent = `Explanation • Q${selectedQ.index + 1}: ${selectedQ.title}`;
+        previewEyebrow.classList.remove("hidden");
+
+        const correctTexts = selectedQ.options.filter((o) => o.isCorrect).map((o) => o.text);
+        if (correctTexts.length > 0) {
+          previewCorrect.textContent = `Correct answer: ${correctTexts.join(", ")}`;
+          previewCorrect.classList.remove("hidden");
+        } else {
+          previewCorrect.classList.add("hidden");
         }
-        const label = document.createElement("span");
-        const letter = LETTERS[opt.index] || String(opt.index + 1);
-        label.textContent = `${letter}. ${opt.text}` + (opt.isCorrect ? " ✓" : "");
-        chip.appendChild(label);
-        previewOptions.appendChild(chip);
+
+        previewPrompt.innerHTML = selectedQ.explanationHtml || "<p>No explanation provided for this question.</p>";
+        previewOptions.innerHTML = "";
+        previewOptions.classList.add("hidden");
+      } else {
+        previewEyebrow.classList.add("hidden");
+        previewCorrect.classList.add("hidden");
+        previewPrompt.innerHTML = selectedQ.promptHtml || "";
+        previewOptions.classList.remove("hidden");
+        previewOptions.innerHTML = "";
+        for (const opt of selectedQ.options) {
+          const chip = document.createElement("div");
+          chip.className = "admin-option-chip" + (opt.isCorrect ? " correct" : "");
+          if (opt.imageUrl) {
+            const img = document.createElement("img");
+            img.className = "admin-option-thumb";
+            img.src = opt.imageUrl;
+            img.alt = opt.text;
+            chip.appendChild(img);
+          }
+          const label = document.createElement("span");
+          const letter = LETTERS[opt.index] || String(opt.index + 1);
+          label.textContent = `${letter}. ${opt.text}` + (opt.isCorrect ? " ✓" : "");
+          chip.appendChild(label);
+          previewOptions.appendChild(chip);
+        }
       }
     }
 

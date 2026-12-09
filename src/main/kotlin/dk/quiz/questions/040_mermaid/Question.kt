@@ -1,8 +1,8 @@
-package dk.quiz.questions.q04_mermaid
+package dk.quiz.questions.`040_mermaid`
 
 import dk.quiz.dsl.multipleChoiceQuestion
 
-val question = multipleChoiceQuestion(id = "q04-mermaid") {
+val question = multipleChoiceQuestion(id = "040-mermaid") {
     title = "Copenhagen Landmark"
     prompt = """
         # Hans Christian Andersen's Fairytale Legacy

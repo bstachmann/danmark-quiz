@@ -37,14 +37,14 @@ A real-time quiz web application built with **Kotlin**, **Ktor**, and **Gradle**
 
 ## Adding a Question
 
-1. Create a new package directory under `src/main/kotlin/dk/quiz/questions/<your_question>/`, drop any images right next to `Question.kt`, and define the question:
+1. Create a new package directory under `src/main/kotlin/dk/quiz/questions/<nnn_name>/` (e.g. `015_example` to place it between `010` and `020`), drop any images right next to `Question.kt`, and define the question:
 
 ```kotlin
-package dk.quiz.questions.q06_example
+package dk.quiz.questions.`015_example`
 
 import dk.quiz.dsl.multipleChoiceQuestion
 
-val question = multipleChoiceQuestion(id = "q06-example") {
+val question = multipleChoiceQuestion(id = "015-example") {
     title = "Example Title"
     prompt = """
         # Context Heading

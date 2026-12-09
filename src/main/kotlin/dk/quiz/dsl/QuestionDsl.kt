@@ -77,7 +77,7 @@ class MultipleChoiceQuestionBuilder(
  *
  * Example:
  * ```kotlin
- * val question = multipleChoiceQuestion(id = "q01-capital") {
+ * val question = multipleChoiceQuestion(id = "010-capital") {
  *     title = "Capital City"
  *     prompt = """
  *         # Denmark's Cities

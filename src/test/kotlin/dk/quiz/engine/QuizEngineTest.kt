@@ -66,8 +66,16 @@ class QuizEngineTest {
 
         val admin = engine.adminState()
         assertFalse(admin.isRunning)
-        // Auto-advances to question 2 (index 1)
-        assertEquals(QuizRegistry.allQuestions[1].id, admin.selectedQuestionId)
+        // Stays on completed question showing explanation until Next is clicked
+        assertTrue(admin.showingExplanation)
+        assertTrue(admin.hasNextQuestion)
+        assertEquals(QuizRegistry.allQuestions[0].id, admin.selectedQuestionId)
+
+        // Clicking Next advances to question 2 and exits explanation mode
+        engine.nextQuestion()
+        val afterNext = engine.adminState()
+        assertFalse(afterNext.showingExplanation)
+        assertEquals(QuizRegistry.allQuestions[1].id, afterNext.selectedQuestionId)
 
         val scoresByName = admin.participants.associate { it.nickname to it.totalScore }
         assertEquals(100, scoresByName["Alice"])
@@ -192,6 +200,7 @@ class QuizEngineTest {
             val runId = engine.startCurrentQuestion()
             now += 30_000L
             engine.finishRun(runId)
+            engine.nextQuestion()
         }
 
         val midState = engine.participantState("Signe")
@@ -203,6 +212,7 @@ class QuizEngineTest {
             val runId = engine.startCurrentQuestion()
             now += 30_000L
             engine.finishRun(runId)
+            engine.nextQuestion()
         }
 
         val finalState = engine.participantState("Signe")
@@ -253,15 +263,19 @@ class QuizEngineTest {
         engine.finishRun(run1)
 
         assertEquals(1, engine.adminState().completedCount)
-        assertEquals(QuizRegistry.allQuestions[1].id, engine.adminState().selectedQuestionId)
+        assertTrue(engine.adminState().showingExplanation)
+        assertEquals(QuizRegistry.allQuestions[0].id, engine.adminState().selectedQuestionId)
         assertNotNull(engine.participantState("Astrid").lastQuestionExplanation)
 
-        // Start Q2 and then trigger a full reset
+        // Advance to Q2, start it, and then trigger a full reset
+        engine.nextQuestion()
+        assertEquals(QuizRegistry.allQuestions[1].id, engine.adminState().selectedQuestionId)
         engine.startCurrentQuestion()
         engine.resetQuiz()
 
         val adminAfter = engine.adminState()
         assertFalse(adminAfter.isRunning)
+        assertFalse(adminAfter.showingExplanation)
         assertEquals(0, adminAfter.completedCount)
         assertEquals(QuizRegistry.allQuestions[0].id, adminAfter.selectedQuestionId)
         assertEquals(listOf("Astrid", "Kasper"), adminAfter.participants.map { it.nickname })

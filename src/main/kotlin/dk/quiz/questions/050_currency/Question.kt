@@ -1,8 +1,8 @@
-package dk.quiz.questions.q05_currency
+package dk.quiz.questions.`050_currency`
 
 import dk.quiz.dsl.multipleChoiceQuestion
 
-val question = multipleChoiceQuestion(id = "q05-currency") {
+val question = multipleChoiceQuestion(id = "050-currency") {
     title = "Danish Currency"
     prompt = """
         # Paying in Denmark

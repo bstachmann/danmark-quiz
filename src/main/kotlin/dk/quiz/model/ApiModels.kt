@@ -139,6 +139,8 @@ data class AdminScoreRowDto(
 data class AdminStateDto(
     val serverTimeMs: Long,
     val isRunning: Boolean,
+    val showingExplanation: Boolean = false,
+    val hasNextQuestion: Boolean = false,
     val selectedQuestionId: String,
     val selectedQuestionIndex: Int,
     val questionDurationSeconds: Int,

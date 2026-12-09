@@ -1,8 +1,8 @@
-package dk.quiz.questions.q02_flag
+package dk.quiz.questions.`020_flag`
 
 import dk.quiz.dsl.multipleChoiceQuestion
 
-val question = multipleChoiceQuestion(id = "q02-flag") {
+val question = multipleChoiceQuestion(id = "020-flag") {
     title = "The Danish Flag"
     prompt = """
         # The Oldest State Flag in the World

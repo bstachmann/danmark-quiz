@@ -1,8 +1,8 @@
-package dk.quiz.questions.q03_lego
+package dk.quiz.questions.`030_lego`
 
 import dk.quiz.dsl.multipleChoiceQuestion
 
-val question = multipleChoiceQuestion(id = "q03-lego") {
+val question = multipleChoiceQuestion(id = "030-lego") {
     title = "Famous Danish Toy"
     prompt = """
         # From a Carpenter's Workshop to the World

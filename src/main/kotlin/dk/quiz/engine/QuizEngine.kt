@@ -42,6 +42,7 @@ class QuizEngine(
     private val questionScores = LinkedHashMap<String, Map<String, Int>>()
 
     private var selectedQuestionIndex: Int = 0
+    private var showingExplanation: Boolean = false
     private var questionDurationSeconds: Int = DEFAULT_QUESTION_DURATION_SECONDS
     private var activeRun: ActiveRun? = null
     private var timerJob: Job? = null
@@ -69,6 +70,21 @@ class QuizEngine(
             val idx = questions.indexOfFirst { it.id == questionId }
             require(idx >= 0) { "Unknown question id: $questionId" }
             selectedQuestionIndex = idx
+            showingExplanation = false
+        }
+        notifyChange()
+    }
+
+    /**
+     * Exits post-question explanation view and advances to the next question if one exists.
+     */
+    fun nextQuestion() {
+        synchronized(lock) {
+            check(activeRun == null) { "Cannot advance while a question is running" }
+            if (selectedQuestionIndex + 1 < questions.size) {
+                selectedQuestionIndex += 1
+            }
+            showingExplanation = false
         }
         notifyChange()
     }
@@ -94,6 +110,7 @@ class QuizEngine(
             val resolvedDurationSeconds = questionDurationSeconds
             durationMs = resolvedDurationSeconds * 1000L
             runId = nextRunId++
+            showingExplanation = false
             activeRun = ActiveRun(
                 runId = runId,
                 question = question,
@@ -136,6 +153,7 @@ class QuizEngine(
             questionScores.clear()
             lastCompletedQuestionId = null
             selectedQuestionIndex = 0
+            showingExplanation = false
         }
         notifyChange()
     }
@@ -201,13 +219,12 @@ class QuizEngine(
             questionScores[run.question.id] = scoresForQuestion
             lastCompletedQuestionId = run.question.id
 
-            // Clear active run and advance selected question
+            // Clear active run and keep the completed question selected to show its explanation until Next is clicked
             timerJob?.cancel()
             timerJob = null
             activeRun = null
-            if (run.questionIndex + 1 < questions.size) {
-                selectedQuestionIndex = run.questionIndex + 1
-            }
+            selectedQuestionIndex = run.questionIndex
+            showingExplanation = true
             true
         }
         if (finished) notifyChange()
@@ -240,7 +257,7 @@ class QuizEngine(
             }
             LastQuestionExplanationDto(
                 questionId = lastQuestion.id,
-                questionIndex = lastQuestionIndex!!,
+                questionIndex = lastQuestionIndex,
                 title = lastQuestion.title,
                 correctAnswers = correctAnswers,
                 explanationHtml = MarkdownRenderer.render(lastQuestion.explanation, lastQuestion.id),
@@ -347,6 +364,8 @@ class QuizEngine(
         AdminStateDto(
             serverTimeMs = now,
             isRunning = run != null,
+            showingExplanation = run == null && showingExplanation,
+            hasNextQuestion = selectedQuestionIndex + 1 < questions.size,
             selectedQuestionId = selectedQuestion.id,
             selectedQuestionIndex = selectedQuestionIndex,
             questionDurationSeconds = questionDurationSeconds,

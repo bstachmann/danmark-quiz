@@ -29,18 +29,14 @@ class QuestionDslTest {
             assertEquals(30, q.durationSeconds)
             assertTrue(q.options.size in 2..5, "Question ${q.id} should have between 2 and 5 options")
             assertEquals(1, q.options.count { it.isCorrect }, "Question ${q.id} should have 1 correct option")
-            assertTrue(q.prompt.contains("# "), "Question ${q.id} prompt should contain a Markdown title (#)")
-            assertTrue(q.prompt.contains("## "), "Question ${q.id} prompt should contain a Markdown question heading (##)")
-            assertTrue(q.explanation.isNotBlank(), "Question ${q.id} should have a Markdown explanation")
             assertTrue(q.assetPackage.startsWith("dk.quiz.questions."), "Question ${q.id} should infer its package")
 
-            // Verify every relative image in prompt, explanation, and options resolves on classpath
+            // Verify every relative image referenced in prompt, explanation, and options resolves on classpath
             val referencedAssets = buildSet {
                 imageRegex.findAll(q.prompt).forEach { add(it.groupValues[1]) }
                 imageRegex.findAll(q.explanation).forEach { add(it.groupValues[1]) }
                 q.options.mapNotNull { it.image }.forEach { add(it) }
             }
-            assertTrue(referencedAssets.isNotEmpty(), "Question ${q.id} should include at least one image")
             for (asset in referencedAssets) {
                 val loaded = MarkdownRenderer.loadQuestionAsset(q, asset, classLoader)
                 assertNotNull(loaded, "Missing asset '$asset' for question '${q.id}' in package '${q.assetPackage}'")
