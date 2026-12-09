@@ -17,23 +17,42 @@
       <div class="header-meta">
         <span id="admin-progress-pill" class="pill">0/5 Questions</span>
         <span id="admin-status-pill" class="pill">Idle</span>
+        <button id="reset-btn" type="button" class="btn btn-outline-danger">Reset Quiz</button>
       </div>
     </div>
   </header>
 
   <main class="admin-container">
-    <!-- Upper half: Current question selector, Start/Cancel button, live preview -->
+    <!-- Upper half: Current question selector, duration slider, Start/Cancel button, live preview -->
     <section class="card" aria-label="Question controls">
       <div class="card-header">
         <div>
           <h1 class="card-title">Current Question</h1>
-          <p class="subtitle">Select a question and press Start. Re-running a completed question overwrites its previous scores.</p>
+          <p class="subtitle">Select a question, adjust the timer if needed, and press Start. Re-running a completed question overwrites its previous scores.</p>
         </div>
         <span id="answered-pill" class="pill hidden">0 / 0 answered</span>
       </div>
 
       <div class="admin-controls-row">
         <select id="question-select" class="select" aria-label="Select question"></select>
+
+        <div class="duration-control">
+          <div class="duration-label-row">
+            <label for="duration-slider">Question Time</label>
+            <span id="duration-value" class="duration-value">30s</span>
+          </div>
+          <input
+            id="duration-slider"
+            class="duration-slider"
+            type="range"
+            min="5"
+            max="120"
+            step="5"
+            value="30"
+            aria-label="Question duration in seconds"
+          />
+        </div>
+
         <button id="start-cancel-btn" type="button" class="btn btn-primary">Start Question</button>
       </div>
       <div id="admin-error" class="error-text" role="alert"></div>
@@ -49,7 +68,7 @@
       </div>
 
       <div class="admin-preview">
-        <p id="preview-prompt" class="admin-preview-prompt"></p>
+        <div id="preview-prompt" class="markdown-content"></div>
         <div id="preview-options" class="admin-options-grid"></div>
       </div>
     </section>
@@ -76,6 +95,21 @@
       </div>
     </section>
   </main>
+
+  <!-- Reset confirmation modal -->
+  <div id="reset-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal-card">
+      <h2 id="reset-modal-title" class="card-title">Reset entire quiz?</h2>
+      <p class="subtitle" style="margin-top: 8px;">
+        This will cancel any running question, clear all recorded scores, and return to Question 1.
+        All connected participants will remain active.
+      </p>
+      <div class="modal-actions">
+        <button id="reset-cancel-btn" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="reset-confirm-btn" type="button" class="btn btn-danger">Yes, Reset Quiz</button>
+      </div>
+    </div>
+  </div>
 
   <script src="/static/app.js"></script>
 </body>

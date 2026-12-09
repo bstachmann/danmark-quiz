@@ -56,6 +56,21 @@ fun Application.configureParticipantServer(engine: QuizEngine) {
             call.respondText(html, ContentType.Text.Html.withCharset(Charsets.UTF_8))
         }
 
+        get("/api/questions/{questionId}/assets/{path...}") {
+            val questionId = call.parameters["questionId"]
+                ?: return@get call.respond(HttpStatusCode.BadRequest)
+            val path = call.parameters.getAll("path")?.joinToString("/") ?: ""
+            val question = engine.findQuestion(questionId)
+                ?: return@get call.respond(HttpStatusCode.NotFound)
+            val (bytes, contentType) = MarkdownRenderer.loadQuestionAsset(
+                question = question,
+                relativePath = path,
+                classLoader = call.application.environment.classLoader,
+            ) ?: return@get call.respond(HttpStatusCode.NotFound)
+            call.response.header(HttpHeaders.CacheControl, "public, max-age=3600")
+            call.respondBytes(bytes, contentType)
+        }
+
         get("/api/me") {
             val nickname = call.resolveRegisteredNickname(engine)
             call.respond(MeResponse(nickname = nickname))

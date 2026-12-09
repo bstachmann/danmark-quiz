@@ -8,6 +8,11 @@
   const nicknamePill = document.getElementById("nickname-pill");
 
   const rankingSection = document.getElementById("ranking-section");
+  const explanationEyebrow = document.getElementById("explanation-eyebrow");
+  const explanationTitle = document.getElementById("explanation-title");
+  const explanationCorrect = document.getElementById("explanation-correct");
+  const explanationBody = document.getElementById("explanation-body");
+
   const rankingTitle = document.getElementById("ranking-title");
   const rankingSubtitle = document.getElementById("ranking-subtitle");
   const rankingStatusPill = document.getElementById("ranking-status-pill");
@@ -24,7 +29,7 @@
   const answerError = document.getElementById("answer-error");
 
   let currentNickname = null;
-  let currentState = null;
+  let currentQuestionId = null;
   let eventSource = null;
   let timerInterval = null;
   let timerAnchor = null;
@@ -38,7 +43,7 @@
       } else {
         showJoinScreen();
       }
-    } catch (err) {
+    } catch (_) {
       showJoinScreen();
     }
   }
@@ -80,7 +85,7 @@
         return;
       }
       onAuthenticated(data.nickname);
-    } catch (err) {
+    } catch (_) {
       joinError.textContent = "Network error. Please try again.";
     }
   });
@@ -93,23 +98,18 @@
     eventSource = new EventSource("/api/events");
     eventSource.addEventListener("state", (event) => {
       try {
-        const state = JSON.parse(event.data);
-        renderState(state);
+        renderState(JSON.parse(event.data));
       } catch (err) {
         console.error("Failed to parse state event", err);
       }
     });
-    eventSource.onerror = () => {
-      // Browser EventSource auto-reconnects; fallback refresh keeps state synced
-    };
   }
 
   async function fetchStateOnce() {
     try {
       const res = await fetch("/api/state");
       if (res.ok) {
-        const state = await res.json();
-        renderState(state);
+        renderState(await res.json());
       }
     } catch (_) {
       // ignore transient error
@@ -117,7 +117,6 @@
   }
 
   function renderState(state) {
-    currentState = state;
     if (state.nickname && state.nickname !== currentNickname) {
       currentNickname = state.nickname;
       nicknamePill.textContent = currentNickname;
@@ -127,15 +126,43 @@
     if (state.isRunning && state.activeQuestion) {
       renderActiveQuestion(state.activeQuestion);
     } else {
+      currentQuestionId = null;
       stopCountdown();
-      renderRanking(state);
+      renderRankingAndExplanation(state);
     }
   }
 
-  function renderRanking(state) {
+  function renderRankingAndExplanation(state) {
     questionSection.classList.add("hidden");
     rankingSection.classList.remove("hidden");
 
+    // Left half: Explanation of last completed question
+    const exp = state.lastQuestionExplanation;
+    if (exp) {
+      explanationEyebrow.textContent = `Last Question • Q${exp.questionIndex + 1}`;
+      explanationTitle.textContent = exp.title;
+
+      if (exp.correctAnswers && exp.correctAnswers.length > 0) {
+        explanationCorrect.textContent = `Correct answer: ${exp.correctAnswers.join(", ")}`;
+        explanationCorrect.classList.remove("hidden");
+      } else {
+        explanationCorrect.classList.add("hidden");
+      }
+
+      if (exp.explanationHtml) {
+        explanationBody.innerHTML = exp.explanationHtml;
+      } else {
+        explanationBody.innerHTML = '<p class="explanation-empty">No additional explanation provided for this question.</p>';
+      }
+    } else {
+      explanationEyebrow.textContent = "Quiz Briefing";
+      explanationTitle.textContent = "Get Ready!";
+      explanationCorrect.classList.add("hidden");
+      explanationBody.innerHTML =
+        '<p class="explanation-empty">After each question finishes, its correct answer and explanation will appear here.</p>';
+    }
+
+    // Right half: Ranking list
     rankingTitle.textContent = state.rankingTitle;
     if (state.allQuestionsCompleted) {
       rankingSubtitle.textContent = "All questions have been completed!";
@@ -146,9 +173,7 @@
       rankingStatusPill.textContent = "Waiting";
       rankingStatusPill.className = "pill";
     } else {
-      rankingSubtitle.textContent = state.lastCompletedQuestionTitle
-        ? `Last scored: ${state.lastCompletedQuestionTitle} — waiting for the next question...`
-        : "Waiting for the next question...";
+      rankingSubtitle.textContent = "Waiting for the next question...";
       rankingStatusPill.textContent = "Standby";
       rankingStatusPill.className = "pill";
     }
@@ -205,6 +230,13 @@
     }
   }
 
+  function gridLayoutForCount(count) {
+    if (count <= 2) return "2x1";
+    if (count === 3) return "3x1";
+    if (count === 4) return "2x2";
+    return "3x2";
+  }
+
   function renderActiveQuestion(q) {
     rankingSection.classList.add("hidden");
     questionSection.classList.remove("hidden");
@@ -212,36 +244,58 @@
 
     questionMeta.textContent = `Question ${q.index + 1} of ${q.totalQuestions}`;
     questionTitleTag.textContent = q.title;
-    questionPrompt.textContent = q.prompt;
+
+    // Only replace prompt HTML when the question changes so images don't flicker on answer clicks
+    if (currentQuestionId !== q.id) {
+      currentQuestionId = q.id;
+      questionPrompt.innerHTML = q.promptHtml || "";
+      questionPrompt.scrollTop = 0;
+    }
 
     startCountdown(q.remainingMs, q.durationSeconds * 1000);
 
+    optionsContainer.dataset.grid = gridLayoutForCount(q.options.length);
     optionsContainer.innerHTML = "";
+
     if (q.type === "multiple_choice") {
-      q.options.forEach((optText, idx) => {
+      q.options.forEach((opt) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        const isSelected = q.selectedOptionIndex === idx;
+        const isSelected = q.selectedOptionIndex === opt.index;
         btn.className = "option-btn" + (isSelected ? " selected" : "");
+
+        if (opt.imageUrl) {
+          const img = document.createElement("img");
+          img.className = "option-thumb";
+          img.src = opt.imageUrl;
+          img.alt = opt.text;
+          btn.appendChild(img);
+        }
+
+        const content = document.createElement("div");
+        content.className = "option-content";
 
         const letter = document.createElement("span");
         letter.className = "option-letter";
-        letter.textContent = LETTERS[idx] || String(idx + 1);
+        letter.textContent = LETTERS[opt.index] || String(opt.index + 1);
 
         const label = document.createElement("span");
-        label.textContent = optText;
+        label.className = "option-label";
+        label.textContent = opt.text;
 
-        btn.appendChild(letter);
-        btn.appendChild(label);
+        content.appendChild(letter);
+        content.appendChild(label);
+        btn.appendChild(content);
 
         if (isSelected) {
           const check = document.createElement("span");
           check.className = "option-check";
-          check.textContent = "Selected";
+          check.textContent = "✓";
+          check.setAttribute("aria-label", "Selected");
           btn.appendChild(check);
         }
 
-        btn.addEventListener("click", () => submitMultipleChoice(idx));
+        btn.addEventListener("click", () => submitMultipleChoice(opt.index));
         optionsContainer.appendChild(btn);
       });
     }
@@ -264,7 +318,7 @@
         return;
       }
       renderState(data);
-    } catch (err) {
+    } catch (_) {
       answerError.textContent = "Network error while saving answer.";
     }
   }

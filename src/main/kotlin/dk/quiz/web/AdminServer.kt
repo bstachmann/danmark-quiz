@@ -3,6 +3,7 @@ package dk.quiz.web
 import dk.quiz.engine.QuizEngine
 import dk.quiz.model.ErrorResponse
 import dk.quiz.model.SelectQuestionRequest
+import dk.quiz.model.SetDurationRequest
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
@@ -49,6 +50,21 @@ fun Application.configureAdminServer(engine: QuizEngine) {
             call.respondText(html, ContentType.Text.Html.withCharset(Charsets.UTF_8))
         }
 
+        get("/api/questions/{questionId}/assets/{path...}") {
+            val questionId = call.parameters["questionId"]
+                ?: return@get call.respond(HttpStatusCode.BadRequest)
+            val path = call.parameters.getAll("path")?.joinToString("/") ?: ""
+            val question = engine.findQuestion(questionId)
+                ?: return@get call.respond(HttpStatusCode.NotFound)
+            val (bytes, contentType) = MarkdownRenderer.loadQuestionAsset(
+                question = question,
+                relativePath = path,
+                classLoader = call.application.environment.classLoader,
+            ) ?: return@get call.respond(HttpStatusCode.NotFound)
+            call.response.header(HttpHeaders.CacheControl, "public, max-age=3600")
+            call.respondBytes(bytes, contentType)
+        }
+
         get("/api/admin/state") {
             call.respond(engine.adminState())
         }
@@ -59,6 +75,12 @@ fun Application.configureAdminServer(engine: QuizEngine) {
             call.respond(engine.adminState())
         }
 
+        post("/api/admin/duration") {
+            val request = call.receive<SetDurationRequest>()
+            engine.setQuestionDurationSeconds(request.durationSeconds)
+            call.respond(engine.adminState())
+        }
+
         post("/api/admin/start") {
             engine.startCurrentQuestion()
             call.respond(engine.adminState())
@@ -66,6 +88,11 @@ fun Application.configureAdminServer(engine: QuizEngine) {
 
         post("/api/admin/cancel") {
             engine.cancelCurrentQuestion()
+            call.respond(engine.adminState())
+        }
+
+        post("/api/admin/reset") {
+            engine.resetQuiz()
             call.respond(engine.adminState())
         }
 

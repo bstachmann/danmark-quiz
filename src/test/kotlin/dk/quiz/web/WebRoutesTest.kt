@@ -47,6 +47,18 @@ class WebRoutesTest {
             assertEquals(HttpStatusCode.OK, jsRes.status)
             assertTrue(jsRes.bodyAsText().contains("/api/events"))
 
+            // Serve per-question image assets and reject traversal
+            val jpgRes = client.get("/api/questions/q01-capital/assets/aarhus.jpg")
+            assertEquals(HttpStatusCode.OK, jpgRes.status)
+            assertEquals(ContentType.Image.JPEG, jpgRes.contentType()?.withoutParameters())
+
+            val svgRes = client.get("/api/questions/q02-flag/assets/dannebrog.svg")
+            assertEquals(HttpStatusCode.OK, svgRes.status)
+            assertEquals(ContentType.Image.SVG, svgRes.contentType()?.withoutParameters())
+
+            val traversalRes = client.get("/api/questions/q01-capital/assets/../q02_flag/dannebrog.svg")
+            assertEquals(HttpStatusCode.NotFound, traversalRes.status)
+
             // Initially no nickname cookie
             val meBefore = client.get("/api/me").body<MeResponse>()
             assertNull(meBefore.nickname)
@@ -133,6 +145,22 @@ class WebRoutesTest {
             val afterCancel = cancelRes.body<AdminStateDto>()
             assertFalse(afterCancel.isRunning)
             assertEquals(q3Id, afterCancel.selectedQuestionId)
+
+            // Update question duration slider
+            val durationRes = client.post("/api/admin/duration") {
+                contentType(ContentType.Application.Json)
+                setBody(SetDurationRequest(durationSeconds = 45))
+            }
+            assertEquals(HttpStatusCode.OK, durationRes.status)
+            assertEquals(45, durationRes.body<AdminStateDto>().questionDurationSeconds)
+
+            // Reset quiz keeps active participants
+            engine.registerParticipant("Emil")
+            val resetRes = client.post("/api/admin/reset")
+            assertEquals(HttpStatusCode.OK, resetRes.status)
+            val afterReset = resetRes.body<AdminStateDto>()
+            assertEquals(QuizRegistry.allQuestions[0].id, afterReset.selectedQuestionId)
+            assertEquals(listOf("Emil"), afterReset.participants.map { it.nickname })
         } finally {
             scope.cancel()
         }

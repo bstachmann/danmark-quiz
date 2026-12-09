@@ -1,6 +1,7 @@
 package dk.quiz.engine
 
 import dk.quiz.model.*
+import dk.quiz.web.MarkdownRenderer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -30,6 +31,7 @@ class QuizEngine(
         val runId: Long,
         val question: Question,
         val questionIndex: Int,
+        val durationSeconds: Int,
         val startedAtMs: Long,
         val endsAtMs: Long,
         val submissions: MutableMap<String, Submission> = LinkedHashMap(),
@@ -40,6 +42,7 @@ class QuizEngine(
     private val questionScores = LinkedHashMap<String, Map<String, Int>>()
 
     private var selectedQuestionIndex: Int = 0
+    private var questionDurationSeconds: Int = DEFAULT_QUESTION_DURATION_SECONDS
     private var activeRun: ActiveRun? = null
     private var timerJob: Job? = null
     private var nextRunId: Long = 1L
@@ -47,6 +50,9 @@ class QuizEngine(
 
     private val _version = MutableStateFlow(0L)
     val version: StateFlow<Long> = _version.asStateFlow()
+
+    fun findQuestion(questionId: String): Question? =
+        questions.firstOrNull { it.id == questionId }
 
     fun registerParticipant(rawNickname: String): String {
         val nickname = normalizeNickname(rawNickname)
@@ -67,6 +73,17 @@ class QuizEngine(
         notifyChange()
     }
 
+    fun setQuestionDurationSeconds(seconds: Int) {
+        require(seconds in MIN_DURATION_SECONDS..MAX_DURATION_SECONDS) {
+            "Question duration must be between $MIN_DURATION_SECONDS and $MAX_DURATION_SECONDS seconds"
+        }
+        synchronized(lock) {
+            check(activeRun == null) { "Cannot change question duration while a question is running" }
+            questionDurationSeconds = seconds
+        }
+        notifyChange()
+    }
+
     fun startCurrentQuestion(): Long {
         val runId: Long
         val durationMs: Long
@@ -74,12 +91,14 @@ class QuizEngine(
             check(activeRun == null) { "A question is already running" }
             val question = questions[selectedQuestionIndex]
             val now = clock()
-            durationMs = question.durationSeconds * 1000L
+            val resolvedDurationSeconds = questionDurationSeconds
+            durationMs = resolvedDurationSeconds * 1000L
             runId = nextRunId++
             activeRun = ActiveRun(
                 runId = runId,
                 question = question,
                 questionIndex = selectedQuestionIndex,
+                durationSeconds = resolvedDurationSeconds,
                 startedAtMs = now,
                 endsAtMs = now + durationMs,
             )
@@ -103,6 +122,22 @@ class QuizEngine(
         }
         if (cancelled) notifyChange()
         return cancelled
+    }
+
+    /**
+     * Resets all scores, active runs, and progress back to the first question
+     * while keeping all connected participants active.
+     */
+    fun resetQuiz() {
+        synchronized(lock) {
+            timerJob?.cancel()
+            timerJob = null
+            activeRun = null
+            questionScores.clear()
+            lastCompletedQuestionId = null
+            selectedQuestionIndex = 0
+        }
+        notifyChange()
     }
 
     fun submitAnswer(rawNickname: String, answer: Answer) {
@@ -184,7 +219,9 @@ class QuizEngine(
         val run = activeRun
         val sortedParticipants = sortedParticipantsLocked()
         val lastQuestionScores = lastCompletedQuestionId?.let { questionScores[it] }
-        val lastQuestionTitle = lastCompletedQuestionId?.let { id -> questions.find { it.id == id }?.title }
+        val lastQuestionIndex = lastCompletedQuestionId?.let { id -> questions.indexOfFirst { it.id == id } }
+            ?.takeIf { it >= 0 }
+        val lastQuestion = lastQuestionIndex?.let { questions[it] }
 
         val completedCount = questionScores.size
         val totalQuestions = questions.size
@@ -197,13 +234,34 @@ class QuizEngine(
 
         val ranking = computeRanking(sortedParticipants, lastQuestionScores)
 
+        val lastExplanationDto = if (lastQuestion != null) {
+            val correctAnswers = when (lastQuestion) {
+                is MultipleChoiceQuestion -> lastQuestion.options.filter { it.isCorrect }.map { it.text }
+            }
+            LastQuestionExplanationDto(
+                questionId = lastQuestion.id,
+                questionIndex = lastQuestionIndex!!,
+                title = lastQuestion.title,
+                correctAnswers = correctAnswers,
+                explanationHtml = MarkdownRenderer.render(lastQuestion.explanation, lastQuestion.id),
+            )
+        } else {
+            null
+        }
+
         val activeDto = run?.let { active ->
             val remainingMs = (active.endsAtMs - now).coerceAtLeast(0L)
             val selectedOption = nickname?.let { name ->
                 (active.submissions[name]?.answer as? Answer.MultipleChoice)?.optionIndex
             }
             val options = when (val q = active.question) {
-                is MultipleChoiceQuestion -> q.options.map { it.text }
+                is MultipleChoiceQuestion -> q.options.mapIndexed { idx, opt ->
+                    ParticipantOptionDto(
+                        index = idx,
+                        text = opt.text,
+                        imageUrl = opt.image?.let { MarkdownRenderer.resolveAssetUrl(q.id, it) },
+                    )
+                }
             }
             ActiveQuestionParticipantDto(
                 id = active.question.id,
@@ -211,9 +269,10 @@ class QuizEngine(
                 totalQuestions = totalQuestions,
                 title = active.question.title,
                 prompt = active.question.prompt,
+                promptHtml = MarkdownRenderer.render(active.question.prompt, active.question.id),
                 type = active.question.type,
                 options = options,
-                durationSeconds = active.question.durationSeconds,
+                durationSeconds = active.durationSeconds,
                 remainingMs = remainingMs,
                 selectedOptionIndex = selectedOption,
             )
@@ -227,7 +286,8 @@ class QuizEngine(
             totalQuestions = totalQuestions,
             allQuestionsCompleted = allCompleted,
             rankingTitle = rankingTitle,
-            lastCompletedQuestionTitle = lastQuestionTitle,
+            lastCompletedQuestionTitle = lastQuestion?.title,
+            lastQuestionExplanation = lastExplanationDto,
             activeQuestion = activeDto,
             ranking = ranking,
         )
@@ -243,7 +303,12 @@ class QuizEngine(
         val questionDtos = questions.mapIndexed { idx, q ->
             val options = when (q) {
                 is MultipleChoiceQuestion -> q.options.mapIndexed { optIdx, opt ->
-                    AdminOptionDto(index = optIdx, text = opt.text, isCorrect = opt.isCorrect)
+                    AdminOptionDto(
+                        index = optIdx,
+                        text = opt.text,
+                        imageUrl = opt.image?.let { MarkdownRenderer.resolveAssetUrl(q.id, it) },
+                        isCorrect = opt.isCorrect,
+                    )
                 }
             }
             AdminQuestionDto(
@@ -251,6 +316,8 @@ class QuizEngine(
                 index = idx,
                 title = q.title,
                 prompt = q.prompt,
+                promptHtml = MarkdownRenderer.render(q.prompt, q.id),
+                explanationHtml = MarkdownRenderer.render(q.explanation, q.id),
                 type = q.type,
                 durationSeconds = q.durationSeconds,
                 options = options,
@@ -273,8 +340,8 @@ class QuizEngine(
         }
 
         val selectedQuestion = questions[selectedQuestionIndex]
-        val durationMs = (run?.let { it.endsAtMs - it.startedAtMs }
-            ?: (selectedQuestion.durationSeconds * 1000L))
+        val durationMs = run?.let { it.endsAtMs - it.startedAtMs }
+            ?: (questionDurationSeconds * 1000L)
         val remainingMs = run?.let { (it.endsAtMs - now).coerceAtLeast(0L) } ?: durationMs
 
         AdminStateDto(
@@ -282,6 +349,7 @@ class QuizEngine(
             isRunning = run != null,
             selectedQuestionId = selectedQuestion.id,
             selectedQuestionIndex = selectedQuestionIndex,
+            questionDurationSeconds = questionDurationSeconds,
             completedCount = completedCount,
             totalQuestions = totalQuestions,
             allQuestionsCompleted = completedCount >= totalQuestions,
@@ -331,6 +399,9 @@ class QuizEngine(
 
     companion object {
         const val MAX_NICKNAME_LENGTH = 30
+        const val DEFAULT_QUESTION_DURATION_SECONDS = 30
+        const val MIN_DURATION_SECONDS = 5
+        const val MAX_DURATION_SECONDS = 120
 
         fun normalizeNickname(raw: String): String {
             val trimmed = raw.trim().replace(Regex("\\s+"), " ")

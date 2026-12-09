@@ -19,7 +19,7 @@
     </div>
   </header>
 
-  <main class="container">
+  <main class="participant-container">
     <!-- Nickname prompt on first visit -->
     <section id="join-section" class="card join-card hidden">
       <h1 class="card-title">Welcome to Danmark Quiz</h1>
@@ -40,41 +40,57 @@
       </form>
     </section>
 
-    <!-- Ranking list when no question is running -->
-    <section id="ranking-section" class="card hidden">
-      <div class="card-header">
-        <div>
-          <h1 id="ranking-title" class="card-title">0/5 Questions</h1>
-          <p id="ranking-subtitle" class="subtitle">Waiting for the next question to start...</p>
+    <!-- Idle / Ranking split view: Left = Explanation of last query, Right = Ranking list -->
+    <section id="ranking-section" class="ranking-split hidden">
+      <article id="explanation-card" class="card" aria-label="Last question explanation">
+        <div id="explanation-eyebrow" class="eyebrow">Quiz Briefing</div>
+        <h2 id="explanation-title" class="card-title">Get Ready!</h2>
+        <div id="explanation-correct" class="correct-answer-banner hidden"></div>
+        <div id="explanation-body" class="markdown-content">
+          <p class="explanation-empty">After each question finishes, its correct answer and explanation will appear here.</p>
         </div>
-        <span id="ranking-status-pill" class="pill">Standby</span>
-      </div>
+      </article>
 
-      <ol id="ranking-list" class="ranking-list"></ol>
-      <div id="ranking-empty" class="empty-state hidden">No participants yet.</div>
+      <article id="ranking-card" class="card" aria-label="Ranking list">
+        <div class="card-header">
+          <div>
+            <h1 id="ranking-title" class="card-title">0/5 Questions</h1>
+            <p id="ranking-subtitle" class="subtitle">Waiting for the next question to start...</p>
+          </div>
+          <span id="ranking-status-pill" class="pill">Standby</span>
+        </div>
+
+        <ol id="ranking-list" class="ranking-list"></ol>
+        <div id="ranking-empty" class="empty-state hidden">No participants yet.</div>
+      </article>
     </section>
 
-    <!-- Active question view -->
-    <section id="question-section" class="card hidden">
-      <div class="card-header">
-        <span id="question-meta" class="pill running">Question 1 of 5</span>
-        <span id="question-title-tag" class="subtitle"></span>
+    <!-- Active question view: Upper 2/3 prompt (Markdown + images) + Lower 1/3 options grid -->
+    <section id="question-section" class="card question-stage hidden">
+      <div class="question-header-block">
+        <div class="card-header" style="margin-bottom: 6px;">
+          <span id="question-meta" class="pill running">Question 1 of 5</span>
+          <span id="question-title-tag" class="subtitle"></span>
+        </div>
+
+        <div class="timer-wrap">
+          <div class="timer-meta">
+            <span>Time remaining</span>
+            <span id="question-timer" class="timer-value">30s</span>
+          </div>
+          <div class="progress-track">
+            <div id="question-progress" class="progress-fill" style="width: 100%"></div>
+          </div>
+        </div>
       </div>
 
-      <div class="timer-wrap">
-        <div class="timer-meta">
-          <span>Time remaining</span>
-          <span id="question-timer" class="timer-value">30s</span>
-        </div>
-        <div class="progress-track">
-          <div id="question-progress" class="progress-fill" style="width: 100%"></div>
-        </div>
-      </div>
+      <div id="question-prompt" class="question-prompt-body markdown-content"></div>
 
-      <h1 id="question-prompt" class="question-prompt"></h1>
-      <div id="options-container" class="options-list"></div>
-      <div id="answer-error" class="error-text" role="alert"></div>
-      <p class="hint-text">Faster correct answers score more points. You can switch your choice anytime before time runs out.</p>
+      <div class="options-footer-block">
+        <div id="options-container" class="options-grid"></div>
+        <div id="answer-error" class="error-text" role="alert"></div>
+        <p class="hint-text">Faster correct answers score more points. You can switch your choice anytime before time runs out.</p>
+      </div>
     </section>
   </main>
 

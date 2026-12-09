@@ -7,8 +7,15 @@
   const participantCountPill = document.getElementById("participant-count-pill");
 
   const questionSelect = document.getElementById("question-select");
+  const durationSlider = document.getElementById("duration-slider");
+  const durationValue = document.getElementById("duration-value");
   const startCancelBtn = document.getElementById("start-cancel-btn");
   const adminError = document.getElementById("admin-error");
+
+  const resetBtn = document.getElementById("reset-btn");
+  const resetModal = document.getElementById("reset-modal");
+  const resetCancelBtn = document.getElementById("reset-cancel-btn");
+  const resetConfirmBtn = document.getElementById("reset-confirm-btn");
 
   const timerWrap = document.getElementById("admin-timer-wrap");
   const adminTimer = document.getElementById("admin-timer");
@@ -23,6 +30,8 @@
   const scoreTbody = document.getElementById("score-tbody");
 
   let currentState = null;
+  let lastPreviewQuestionId = null;
+  let isDraggingSlider = false;
   let eventSource = null;
   let timerInterval = null;
   let timerAnchor = null;
@@ -70,8 +79,35 @@
         return;
       }
       renderState(data);
-    } catch (err) {
+    } catch (_) {
       adminError.textContent = "Network error while switching question.";
+    }
+  });
+
+  durationSlider.addEventListener("input", () => {
+    isDraggingSlider = true;
+    durationValue.textContent = `${durationSlider.value}s`;
+  });
+
+  durationSlider.addEventListener("change", async () => {
+    isDraggingSlider = false;
+    if (!currentState || currentState.isRunning) return;
+    adminError.textContent = "";
+    const seconds = parseInt(durationSlider.value, 10);
+    try {
+      const res = await fetch("/api/admin/duration", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ durationSeconds: seconds }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        adminError.textContent = data.error || "Could not update duration.";
+        return;
+      }
+      renderState(data);
+    } catch (_) {
+      adminError.textContent = "Network error while updating duration.";
     }
   });
 
@@ -87,8 +123,47 @@
         return;
       }
       renderState(data);
-    } catch (err) {
+    } catch (_) {
       adminError.textContent = "Network error while performing action.";
+    }
+  });
+
+  // Reset confirmation modal
+  function openResetModal() {
+    resetModal.classList.remove("hidden");
+    resetCancelBtn.focus();
+  }
+
+  function closeResetModal() {
+    resetModal.classList.add("hidden");
+  }
+
+  resetBtn.addEventListener("click", openResetModal);
+  resetCancelBtn.addEventListener("click", closeResetModal);
+  resetModal.addEventListener("click", (e) => {
+    if (e.target === resetModal) closeResetModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !resetModal.classList.contains("hidden")) {
+      closeResetModal();
+    }
+  });
+
+  resetConfirmBtn.addEventListener("click", async () => {
+    adminError.textContent = "";
+    try {
+      const res = await fetch("/api/admin/reset", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        adminError.textContent = data.error || "Could not reset quiz.";
+        closeResetModal();
+        return;
+      }
+      closeResetModal();
+      renderState(data);
+    } catch (_) {
+      adminError.textContent = "Network error while resetting quiz.";
+      closeResetModal();
     }
   });
 
@@ -115,7 +190,7 @@
     participantCountPill.textContent =
       state.participantCount === 1 ? "1 Participant" : `${state.participantCount} Participants`;
 
-    // Upper half: dropdown + button
+    // Upper half: dropdown + duration slider + Start/Cancel button
     questionSelect.innerHTML = "";
     for (const q of state.questions) {
       const opt = document.createElement("option");
@@ -128,6 +203,12 @@
       questionSelect.appendChild(opt);
     }
     questionSelect.disabled = state.isRunning;
+
+    if (!isDraggingSlider) {
+      durationSlider.value = String(state.questionDurationSeconds);
+      durationValue.textContent = `${state.questionDurationSeconds}s`;
+    }
+    durationSlider.disabled = state.isRunning;
 
     if (state.isRunning) {
       startCancelBtn.textContent = "Cancel Question";
@@ -144,16 +225,26 @@
       stopCountdown();
     }
 
-    // Current question preview
+    // Current question preview (only rebuild DOM when selected question changes to avoid image flicker)
     const selectedQ = state.questions.find((q) => q.id === state.selectedQuestionId);
-    if (selectedQ) {
-      previewPrompt.textContent = `Q${selectedQ.index + 1}: ${selectedQ.prompt}`;
+    if (selectedQ && lastPreviewQuestionId !== selectedQ.id) {
+      lastPreviewQuestionId = selectedQ.id;
+      previewPrompt.innerHTML = selectedQ.promptHtml || "";
       previewOptions.innerHTML = "";
       for (const opt of selectedQ.options) {
         const chip = document.createElement("div");
         chip.className = "admin-option-chip" + (opt.isCorrect ? " correct" : "");
+        if (opt.imageUrl) {
+          const img = document.createElement("img");
+          img.className = "admin-option-thumb";
+          img.src = opt.imageUrl;
+          img.alt = opt.text;
+          chip.appendChild(img);
+        }
+        const label = document.createElement("span");
         const letter = LETTERS[opt.index] || String(opt.index + 1);
-        chip.textContent = `${letter}. ${opt.text}` + (opt.isCorrect ? " ✓" : "");
+        label.textContent = `${letter}. ${opt.text}` + (opt.isCorrect ? " ✓" : "");
+        chip.appendChild(label);
         previewOptions.appendChild(chip);
       }
     }
@@ -172,7 +263,6 @@
     tableEmpty.classList.add("hidden");
     tableScroll.classList.remove("hidden");
 
-    // Table header: Question | Participant columns
     scoreThead.innerHTML = "";
     const headRow = document.createElement("tr");
     const qTh = document.createElement("th");
@@ -186,7 +276,6 @@
     }
     scoreThead.appendChild(headRow);
 
-    // Table body: Sum row at top, followed by each question row
     scoreTbody.innerHTML = "";
 
     const sumRow = document.createElement("tr");

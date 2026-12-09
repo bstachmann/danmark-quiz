@@ -12,6 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -207,5 +208,69 @@ class QuizEngineTest {
         val finalState = engine.participantState("Signe")
         assertEquals("Final Results", finalState.rankingTitle)
         assertTrue(finalState.allQuestionsCompleted)
+        assertNotNull(finalState.lastQuestionExplanation)
+        assertEquals(QuizRegistry.allQuestions.last().id, finalState.lastQuestionExplanation.questionId)
+        assertTrue(finalState.lastQuestionExplanation.explanationHtml.contains("Danish Krone"))
+    }
+
+    @Test
+    fun `duration slider controls run duration and scoring`() {
+        var now = 40_000_000L
+        val engine = QuizEngine(QuizRegistry.allQuestions, scope) { now }
+        engine.registerParticipant("Niels")
+
+        assertEquals(30, engine.adminState().questionDurationSeconds)
+        engine.setQuestionDurationSeconds(60)
+        assertEquals(60, engine.adminState().questionDurationSeconds)
+
+        val runId = engine.startCurrentQuestion()
+        assertFailsWith<IllegalStateException> {
+            engine.setQuestionDurationSeconds(20)
+        }
+        assertEquals(60, engine.participantState("Niels").activeQuestion?.durationSeconds)
+
+        // Answer halfway through 60s -> 50 pts
+        now += 30_000L
+        engine.submitAnswer("Niels", Answer.MultipleChoice(correctIndexOf(0)))
+        now += 30_000L
+        engine.finishRun(runId)
+
+        assertEquals(50, engine.adminState().participants.first { it.nickname == "Niels" }.totalScore)
+    }
+
+    @Test
+    fun `reset clears scores and progress while keeping participants active`() {
+        var now = 50_000_000L
+        val engine = QuizEngine(QuizRegistry.allQuestions, scope) { now }
+        engine.registerParticipant("Astrid")
+        engine.registerParticipant("Kasper")
+
+        // Complete Q1
+        val run1 = engine.startCurrentQuestion()
+        now += 6_000L
+        engine.submitAnswer("Astrid", Answer.MultipleChoice(correctIndexOf(0)))
+        now += 24_000L
+        engine.finishRun(run1)
+
+        assertEquals(1, engine.adminState().completedCount)
+        assertEquals(QuizRegistry.allQuestions[1].id, engine.adminState().selectedQuestionId)
+        assertNotNull(engine.participantState("Astrid").lastQuestionExplanation)
+
+        // Start Q2 and then trigger a full reset
+        engine.startCurrentQuestion()
+        engine.resetQuiz()
+
+        val adminAfter = engine.adminState()
+        assertFalse(adminAfter.isRunning)
+        assertEquals(0, adminAfter.completedCount)
+        assertEquals(QuizRegistry.allQuestions[0].id, adminAfter.selectedQuestionId)
+        assertEquals(listOf("Astrid", "Kasper"), adminAfter.participants.map { it.nickname })
+        assertTrue(adminAfter.participants.all { it.totalScore == 0 })
+        assertTrue(adminAfter.scoreRows.all { !it.hasBeenRun })
+
+        val participantAfter = engine.participantState("Astrid")
+        assertEquals("0/5 Questions", participantAfter.rankingTitle)
+        assertNull(participantAfter.lastQuestionExplanation)
+        assertEquals(2, participantAfter.ranking.size)
     }
 }

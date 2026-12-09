@@ -31,6 +31,11 @@ data class SelectQuestionRequest(
 )
 
 @Serializable
+data class SetDurationRequest(
+    val durationSeconds: Int,
+)
+
+@Serializable
 data class ErrorResponse(
     val error: String,
 )
@@ -46,17 +51,34 @@ data class RankingEntryDto(
 )
 
 @Serializable
+data class ParticipantOptionDto(
+    val index: Int,
+    val text: String,
+    val imageUrl: String? = null,
+)
+
+@Serializable
 data class ActiveQuestionParticipantDto(
     val id: String,
     val index: Int,
     val totalQuestions: Int,
     val title: String,
     val prompt: String,
+    val promptHtml: String,
     val type: String,
-    val options: List<String> = emptyList(),
+    val options: List<ParticipantOptionDto> = emptyList(),
     val durationSeconds: Int,
     val remainingMs: Long,
     val selectedOptionIndex: Int? = null,
+)
+
+@Serializable
+data class LastQuestionExplanationDto(
+    val questionId: String,
+    val questionIndex: Int,
+    val title: String,
+    val correctAnswers: List<String>,
+    val explanationHtml: String,
 )
 
 @Serializable
@@ -69,6 +91,7 @@ data class ParticipantStateDto(
     val allQuestionsCompleted: Boolean,
     val rankingTitle: String,
     val lastCompletedQuestionTitle: String? = null,
+    val lastQuestionExplanation: LastQuestionExplanationDto? = null,
     val activeQuestion: ActiveQuestionParticipantDto? = null,
     val ranking: List<RankingEntryDto>,
 )
@@ -79,6 +102,7 @@ data class ParticipantStateDto(
 data class AdminOptionDto(
     val index: Int,
     val text: String,
+    val imageUrl: String? = null,
     val isCorrect: Boolean,
 )
 
@@ -88,6 +112,8 @@ data class AdminQuestionDto(
     val index: Int,
     val title: String,
     val prompt: String,
+    val promptHtml: String,
+    val explanationHtml: String,
     val type: String,
     val durationSeconds: Int,
     val options: List<AdminOptionDto> = emptyList(),
@@ -115,6 +141,7 @@ data class AdminStateDto(
     val isRunning: Boolean,
     val selectedQuestionId: String,
     val selectedQuestionIndex: Int,
+    val questionDurationSeconds: Int,
     val completedCount: Int,
     val totalQuestions: Int,
     val allQuestionsCompleted: Boolean,
