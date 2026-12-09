@@ -21,11 +21,11 @@ object ImageCredits {
         ImageCredit(
             questionId = "capital",
             fileName = "copenhagen.jpg",
-            title = "Nyhavn Harbor in Copenhagen (Illustration)",
-            author = "Danmark Quiz (AI-generated illustration)",
-            license = "CC0 1.0",
-            licenseUrl = "https://creativecommons.org/publicdomain/zero/1.0/",
-            sourceName = "Danmark Quiz",
+            title = "Nyhavn Houses and Boats, Copenhagen",
+            author = "OleNeitzel",
+            license = "CC BY 4.0",
+            licenseUrl = "https://creativecommons.org/licenses/by/4.0/",
+            sourceUrl = "https://commons.wikimedia.org/wiki/File:Nyhavn_houses_and_boats.jpg",
         ),
 
         // flag
@@ -232,10 +232,10 @@ object ImageCredits {
             questionId = "snake",
             fileName = "cykelslangen.jpg",
             title = "Cykelslangen (The Bicycle Snake), Copenhagen",
-            author = "Jakob Munk",
+            author = "kallerna",
             license = "CC BY-SA 4.0",
             licenseUrl = "https://creativecommons.org/licenses/by-sa/4.0/",
-            sourceUrl = "https://commons.wikimedia.org/wiki/File:Cykelslangen.jpeg",
+            sourceUrl = "https://commons.wikimedia.org/wiki/File:Cykelslangen_2026_3.jpg",
         ),
 
         // smorrebrod
