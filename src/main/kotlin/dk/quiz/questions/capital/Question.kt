@@ -7,16 +7,17 @@ val question = multipleChoiceQuestion(id = "capital") {
         # Capital City
 
         ![Copenhagen](copenhagen.jpg)
-        The danes don't actually call it Copenhagen.
 
-        ## What is correct spelling for Copenhagen in Danish?
+        The Danes don't actually call it Copenhagen.
+
+        ## What is the correct spelling of Copenhagen in Danish?
     """
 
     options {
         correct("København")
         option("Hagencop")
         option("Köbenhavn")
-        option("K\\\\u2205benhavn")
+        option("K∅benhavn")
         option("Köbenhafen")
         option("Hagencøp")
     }
@@ -24,6 +25,8 @@ val question = multipleChoiceQuestion(id = "capital") {
     explanation = """
         ![Nyhavn harbor in Copenhagen](copenhagen.jpg)
 
-        **"København** is correct.
+        **København** is the correct Danish spelling—originally from *Købmændenes Havn* (*"Merchants' Harbour"*).
+
+        *(Watch out for the trick option `K∅benhavn`, which uses the mathematical empty-set symbol `∅` instead of the Danish letter `ø`!)*
     """
 }

@@ -6,24 +6,22 @@ val question = multipleChoiceQuestion(id = "flag") {
     prompt = """
         # Dannebrog
 
-        ![The Danish national flag](dannebrog.svg)
-
+        You will hear the word **Dannebrog** everywhere in Denmark—at birthdays, national holidays, and sporting events.
 
         ## What is Dannebrog?
     """
 
     options {
-        correct("The oldest state flag in world")
-        option("A bery popular drink")
-        option("The origninal name of the royal family")
+        correct("The oldest state flag in the world")
+        option("A very popular drink")
+        option("The original name of the royal family")
     }
 
     explanation = """
         ![Dannebrog](dannebrog.svg)
 
-        The flag is called **Dannebrog**, meaning *"Danish cloth"* or *"the flag of the Danes"*. According to legend, it fell from the sky during the Battle of Lindanise in Estonia on **June 15, 1219**.
+        **Dannebrog** is the traditional name of the Danish national flag, meaning *"Danish cloth"* or *"the flag of the Danes"*. According to legend, it fell from the sky during the Battle of Lindanise in Estonia on **June 15, 1219**.
 
-        Recognized by Guinness World Records as the oldest continuously used national flag, Denmark's red banner with a white Nordic cross has inspired the flag designs of Sweden, Norway, Finland, and Iceland.
-
+        Recognized by Guinness World Records as the oldest continuously used national flag, Denmark's red banner with a white Nordic cross inspired the flag designs of Sweden, Norway, Finland, and Iceland.
     """
 }

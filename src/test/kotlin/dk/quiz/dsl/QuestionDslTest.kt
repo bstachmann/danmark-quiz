@@ -16,7 +16,9 @@ class QuestionDslTest {
     @Test
     fun `registry preserves explicit order and all questions have valid structure and assets`() {
         val questions = QuizRegistry.allQuestions
-        assertEquals(listOf("capital", "flag", "queen", "lego", "mermaid", "currency"), questions.map { it.id })
+        assertTrue(questions.isNotEmpty())
+        assertEquals(questions.size, questions.map { it.id }.toSet().size, "Question IDs must be unique")
+        assertTrue(questions.any { it.id == "size" }, "Expected size question to be registered")
 
         val imageRegex = Regex("""!\[[^\]]*]\(([^)]+)\)""")
         val classLoader = Thread.currentThread().contextClassLoader

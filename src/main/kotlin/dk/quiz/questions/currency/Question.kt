@@ -8,7 +8,7 @@ val question = multipleChoiceQuestion(id = "currency") {
 
         ![Silver Danish coins with a center hole](coins.jpg)
 
-        Although Denmark has been a member of the European Union since 1973, it negotiated an opt-out from adopting the Euro and continues to use its own national currency—famous for the small round holes punched through its silver-colored coins.
+        Although Denmark joined the European Community (now the EU) in 1973, it opted out of adopting the Euro and continues to use its own national currency—famous for the small round holes punched through its silver-colored coins.
 
         ## What is the official currency of Denmark?
     """

@@ -4,24 +4,23 @@ import dk.quiz.dsl.multipleChoiceQuestion
 
 val question = multipleChoiceQuestion(id = "queen") {
     prompt = """
-        # Margarethe II
+        # Margrethe II
 
-        The former danish queen is famous not only for being a chain smoker,
-        but also famous for some unusual activities for a monarch.
+        The former Danish queen is famous not only for being a chain smoker, but also for some unusual creative pursuits for a monarch.
 
-        ## What was she famous for?
+        ## What else was she famous for?
     """
 
     options {
-        correct("Designing sets for ballet, theatre and moingvies")
-        option("Inventing recipes, esp. the popular danish brown sauce.")
-        option("Hosting a podcast with danish celebrites")
+        correct("Designing sets for ballet, theatre, and movies")
+        option("Inventing recipes, especially the popular Danish brown sauce")
+        option("Hosting a podcast with Danish celebrities")
         option("Selling cookies on OTTO Marketplace")
     }
 
     explanation = """
-        She learned ballet dancing as a child
-        and designe sets and costumes
+        Queen **Margrethe II** studied ballet as a child and went on to design sets and costumes for numerous Danish ballets, theatre productions, and films—including the 2023 Netflix film *Ehrengard*.
 
+        She is also an accomplished visual artist who illustrated the Danish edition of Tolkien's *The Lord of the Rings*!
     """
 }
