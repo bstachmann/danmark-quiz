@@ -1,8 +1,8 @@
-package dk.quiz.questions.`050_currency`
+package dk.quiz.questions.currency
 
 import dk.quiz.dsl.multipleChoiceQuestion
 
-val question = multipleChoiceQuestion(id = "050-currency") {
+val question = multipleChoiceQuestion(id = "currency") {
     prompt = """
         # Danish Currency
 
@@ -14,8 +14,8 @@ val question = multipleChoiceQuestion(id = "050-currency") {
     """
 
     options {
-        option("Euro")
         correct("Danish Krone")
+        option("Euro")
         option("Danish Mark")
         option("Nordic Florin")
     }

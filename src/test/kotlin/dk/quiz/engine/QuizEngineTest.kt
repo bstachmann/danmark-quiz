@@ -192,8 +192,9 @@ class QuizEngineTest {
         var now = 30_000_000L
         val engine = QuizEngine(QuizRegistry.allQuestions, scope) { now }
         engine.registerParticipant("Signe")
+        val total = QuizRegistry.allQuestions.size
 
-        assertEquals("0/5 Questions", engine.participantState("Signe").rankingTitle)
+        assertEquals("0/$total Questions", engine.participantState("Signe").rankingTitle)
         assertFalse(engine.participantState("Signe").allQuestionsCompleted)
 
         for (i in 0 until 3) {
@@ -204,11 +205,11 @@ class QuizEngineTest {
         }
 
         val midState = engine.participantState("Signe")
-        assertEquals("3/5 Questions", midState.rankingTitle)
+        assertEquals("3/$total Questions", midState.rankingTitle)
         assertFalse(midState.allQuestionsCompleted)
         assertNull(midState.activeQuestion)
 
-        for (i in 3 until 5) {
+        for (i in 3 until total) {
             val runId = engine.startCurrentQuestion()
             now += 30_000L
             engine.finishRun(runId)
@@ -283,7 +284,7 @@ class QuizEngineTest {
         assertTrue(adminAfter.scoreRows.all { !it.hasBeenRun })
 
         val participantAfter = engine.participantState("Astrid")
-        assertEquals("0/5 Questions", participantAfter.rankingTitle)
+        assertEquals("0/${QuizRegistry.allQuestions.size} Questions", participantAfter.rankingTitle)
         assertNull(participantAfter.lastQuestionExplanation)
         assertEquals(2, participantAfter.ranking.size)
     }

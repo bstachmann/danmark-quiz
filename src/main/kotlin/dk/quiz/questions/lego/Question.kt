@@ -1,8 +1,8 @@
-package dk.quiz.questions.`030_lego`
+package dk.quiz.questions.lego
 
 import dk.quiz.dsl.multipleChoiceQuestion
 
-val question = multipleChoiceQuestion(id = "030-lego") {
+val question = multipleChoiceQuestion(id = "lego") {
     prompt = """
         # Famous Danish Toy
 
@@ -14,9 +14,9 @@ val question = multipleChoiceQuestion(id = "030-lego") {
     """
 
     options {
+        correct("LEGO")
         option("Playmobil")
         option("Meccano")
-        correct("LEGO")
         option("K'NEX")
         option("Lincoln Logs")
     }

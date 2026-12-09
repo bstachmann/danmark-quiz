@@ -2,6 +2,7 @@ package dk.quiz.dsl
 
 import dk.quiz.model.MultipleChoiceOption
 import dk.quiz.model.MultipleChoiceQuestion
+import kotlin.random.Random
 
 @DslMarker
 annotation class QuestionDslMarker
@@ -38,6 +39,8 @@ class MultipleChoiceQuestionBuilder(
     /** Defaults automatically to the Kotlin package where the question DSL block is defined. */
     var assetPackage: String = defaultAssetPackage
     var durationSeconds: Int = MultipleChoiceQuestion.DEFAULT_DURATION_SECONDS
+    /** Shuffles options in a deterministic pseudo-random order so the correct option can be listed first in DSL. */
+    var shuffleOptions: Boolean = true
     private var builtOptions: List<MultipleChoiceOption> = emptyList()
 
     fun options(block: MultipleChoiceOptionsBuilder.() -> Unit) {
@@ -45,14 +48,20 @@ class MultipleChoiceQuestionBuilder(
     }
 
     internal fun build(): MultipleChoiceQuestion {
+        val resolvedId = id.trim()
         val resolvedPrompt = prompt.trimIndent().trim()
         val resolvedExplanation = explanation.trimIndent().trim()
         val resolvedTitle = extractTitleFromPrompt(resolvedPrompt)
+        val finalOptions = if (shuffleOptions && builtOptions.size > 1) {
+            builtOptions.shuffled(Random(stableSeed(resolvedId, builtOptions)))
+        } else {
+            builtOptions
+        }
         return MultipleChoiceQuestion(
-            id = id.trim(),
+            id = resolvedId,
             title = resolvedTitle,
             prompt = resolvedPrompt,
-            options = builtOptions,
+            options = finalOptions,
             explanation = resolvedExplanation,
             assetPackage = assetPackage.trim(),
             durationSeconds = durationSeconds,
@@ -73,15 +82,34 @@ class MultipleChoiceQuestionBuilder(
             ?: markdown
         return firstNonEmpty.trimStart('#').trim().take(60)
     }
+
+    private fun stableSeed(id: String, options: List<MultipleChoiceOption>): Long {
+        // 64-bit FNV-1a hash for deterministic cross-run pseudo-random ordering
+        var hash = -0x340d631b7bdddcdbL
+        val seedInput = buildString {
+            append(id)
+            for (opt in options) {
+                append('|').append(opt.text)
+            }
+        }
+        for (ch in seedInput) {
+            hash = hash xor ch.code.toLong()
+            hash *= 0x100000001b3L
+        }
+        return hash
+    }
 }
 
 /**
  * DSL entry point for defining a multiple choice question with Markdown prompt,
  * optional per-option images, and Markdown explanation.
  *
+ * Put `correct(...)` first in `options { ... }` for readability; options are displayed
+ * in a deterministic pseudo-random order by default (`shuffleOptions = true`).
+ *
  * Example:
  * ```kotlin
- * val question = multipleChoiceQuestion(id = "010-capital") {
+ * val question = multipleChoiceQuestion(id = "capital") {
  *     prompt = """
  *         # Capital City
  *
@@ -91,8 +119,8 @@ class MultipleChoiceQuestionBuilder(
  *     """
  *
  *     options {
- *         option("Aarhus", "aarhus.jpg")
  *         correct("Copenhagen", "copenhagen.jpg")
+ *         option("Aarhus", "aarhus.jpg")
  *         option("Odense", "odense.jpg")
  *     }
  *

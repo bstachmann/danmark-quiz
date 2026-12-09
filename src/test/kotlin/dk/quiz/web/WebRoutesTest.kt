@@ -48,15 +48,15 @@ class WebRoutesTest {
             assertTrue(jsRes.bodyAsText().contains("/api/events"))
 
             // Serve per-question image assets and reject traversal
-            val jpgRes = client.get("/api/questions/010-capital/assets/aarhus.jpg")
+            val jpgRes = client.get("/api/questions/capital/assets/copenhagen.jpg")
             assertEquals(HttpStatusCode.OK, jpgRes.status)
             assertEquals(ContentType.Image.JPEG, jpgRes.contentType()?.withoutParameters())
 
-            val svgRes = client.get("/api/questions/020-flag/assets/dannebrog.svg")
+            val svgRes = client.get("/api/questions/flag/assets/dannebrog.svg")
             assertEquals(HttpStatusCode.OK, svgRes.status)
             assertEquals(ContentType.Image.SVG, svgRes.contentType()?.withoutParameters())
 
-            val traversalRes = client.get("/api/questions/010-capital/assets/../020_flag/dannebrog.svg")
+            val traversalRes = client.get("/api/questions/capital/assets/../flag/dannebrog.svg")
             assertEquals(HttpStatusCode.NotFound, traversalRes.status)
 
             // Initially no nickname cookie

@@ -1,8 +1,8 @@
-package dk.quiz.questions.`040_mermaid`
+package dk.quiz.questions.mermaid
 
 import dk.quiz.dsl.multipleChoiceQuestion
 
-val question = multipleChoiceQuestion(id = "040-mermaid") {
+val question = multipleChoiceQuestion(id = "mermaid") {
     prompt = """
         # Copenhagen Landmark
 
@@ -14,8 +14,8 @@ val question = multipleChoiceQuestion(id = "040-mermaid") {
     """
 
     options {
-        option("The Ugly Duckling")
         correct("The Little Mermaid")
+        option("The Ugly Duckling")
         option("Thumbelina")
         option("The Snow Queen")
         option("The Steadfast Tin Soldier")

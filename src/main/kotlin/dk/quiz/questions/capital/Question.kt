@@ -1,8 +1,8 @@
-package dk.quiz.questions.`010_capital`
+package dk.quiz.questions.capital
 
 import dk.quiz.dsl.multipleChoiceQuestion
 
-val question = multipleChoiceQuestion(id = "010-capital") {
+val question = multipleChoiceQuestion(id = "capital") {
     prompt = """
         # Capital City
 
@@ -13,8 +13,8 @@ val question = multipleChoiceQuestion(id = "010-capital") {
     """
 
     options {
-        option("Hagencop")
         correct("København")
+        option("Hagencop")
         option("Köbenhavn")
         option("K\\\\u2205benhavn")
         option("Köbenhafen")

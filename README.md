@@ -37,14 +37,14 @@ A real-time quiz web application built with **Kotlin**, **Ktor**, and **Gradle**
 
 ## Adding a Question
 
-1. Create a new package directory under `src/main/kotlin/dk/quiz/questions/<nnn_name>/` (e.g. `015_example` to place it between `010` and `020`), drop any images right next to `Question.kt`, and define the question:
+1. Create a new package directory under `src/main/kotlin/dk/quiz/questions/<name>/` (e.g. `julefrokost`), drop any images right next to `Question.kt`, and define the question with `correct(...)` listed first (options are displayed in a deterministic pseudo-random order automatically):
 
 ```kotlin
-package dk.quiz.questions.`015_example`
+package dk.quiz.questions.example
 
 import dk.quiz.dsl.multipleChoiceQuestion
 
-val question = multipleChoiceQuestion(id = "015-example") {
+val question = multipleChoiceQuestion(id = "example") {
     prompt = """
         # Example Title
 
@@ -56,8 +56,8 @@ val question = multipleChoiceQuestion(id = "015-example") {
     """
 
     options {
-        option("Option A", "option_a.jpg")
         correct("Option B", "option_b.jpg")
+        option("Option A", "option_a.jpg")
         option("Option C")
     }
 
@@ -67,4 +67,4 @@ val question = multipleChoiceQuestion(id = "015-example") {
 }
 ```
 
-2. Register it in `src/main/kotlin/dk/quiz/questions/QuizRegistry.kt`.
+2. Add it at the desired position in `src/main/kotlin/dk/quiz/questions/QuizRegistry.kt` (the list order in `QuizRegistry` determines question order).
