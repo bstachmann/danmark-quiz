@@ -6,6 +6,8 @@ val question = multipleChoiceQuestion(id = "mountain") {
     prompt = """
         # Denmark's Highest Peak
 
+        ![Danish countryside landscape](countryside.jpg)
+
         Denmark is famously flat and a paradise for cyclists—even its tallest "mountain" barely requires shifting gears.
 
         ## How high is the highest natural point in European Denmark (excluding Greenland)?
@@ -20,6 +22,8 @@ val question = multipleChoiceQuestion(id = "mountain") {
     }
 
     explanation = """
+        ![Møllehøj, Denmark's highest natural point](mollehoj.jpg)
+
         Denmark's highest natural point is **Møllehøj** at **170.86 m** above sea level!
 
         Surprisingly, the title of "highest mountain in Denmark" has **changed several times in the past due to measurement problems**:

@@ -290,8 +290,11 @@ class QuizEngine(
             val outcome = lastQuestionOutcomes[nickname]
                 ?: QuestionOutcome(isCorrect = false, answered = false, pointsEarned = 0)
             val message = if (outcome.isCorrect) {
-                val unit = if (outcome.pointsEarned == 1) "point" else "points"
-                "Correct! You earned +${outcome.pointsEarned} $unit."
+                pickDanishCorrectAnswerQuip(
+                    runId = lastCompletedRunId,
+                    questionId = lastQuestion.id,
+                    nickname = nickname,
+                )
             } else {
                 pickDanishSarcasticQuip(
                     runId = lastCompletedRunId,
@@ -467,6 +470,17 @@ class QuizEngine(
         const val MIN_DURATION_SECONDS = 1
         const val MAX_DURATION_SECONDS = 120
 
+        val DANISH_CORRECT_ANSWER_QUIPS: List<String> = listOf(
+            "Wow! You were right. Well ... on a multiple choice guessing is easy.",
+            "Correct! Just remember Janteloven—don't go thinking you're smarter than anyone else.",
+            "Spot on. We'd throw you a parade, but it's probably raining and everyone's on their bike.",
+            "You got it right—not bad at all, which in Denmark is practically a standing ovation.",
+            "Impressive! Try not to look too proud; it makes the rest of the room uncomfortable.",
+            "Right answer! Go treat yourself to a lukewarm filter coffee and a polite nod.",
+            "Nailed it. Careful now, too much enthusiasm and you'll ruin the hygge.",
+            "Correct! Even a broken clock is right twice a day, and today is clearly your day.",
+        )
+
         val DANISH_WRONG_ANSWER_QUIPS: List<String> = listOf(
             "Not quite—but hey, according to Janteloven, you shouldn't think you're better than anyone else anyway.",
             "Bold guess! Completely wrong, of course, but very hyggeligt of you to participate.",
@@ -478,10 +492,16 @@ class QuizEngine(
             "No points this round—you are officially invited to spend the weekend studying Danish trivia in the rain.",
         )
 
-        fun pickDanishSarcasticQuip(runId: Long, questionId: String, nickname: String): String {
+        fun pickDanishCorrectAnswerQuip(runId: Long, questionId: String, nickname: String): String =
+            pickQuip(DANISH_CORRECT_ANSWER_QUIPS, runId, questionId, nickname)
+
+        fun pickDanishSarcasticQuip(runId: Long, questionId: String, nickname: String): String =
+            pickQuip(DANISH_WRONG_ANSWER_QUIPS, runId, questionId, nickname)
+
+        private fun pickQuip(quips: List<String>, runId: Long, questionId: String, nickname: String): String {
             val hash = "$runId|$questionId|$nickname".hashCode()
-            val idx = Math.floorMod(hash, DANISH_WRONG_ANSWER_QUIPS.size)
-            return DANISH_WRONG_ANSWER_QUIPS[idx]
+            val idx = Math.floorMod(hash, quips.size)
+            return quips[idx]
         }
 
         fun normalizeNickname(raw: String): String {

@@ -37,7 +37,20 @@ class WebRoutesTest {
             // Serve HTML UI and static assets
             val htmlRes = client.get("/")
             assertEquals(HttpStatusCode.OK, htmlRes.status)
-            assertTrue(htmlRes.bodyAsText().contains("Danmark Quiz"))
+            val htmlBody = htmlRes.bodyAsText()
+            assertTrue(htmlBody.contains("Danmark Quiz"))
+            assertTrue(htmlBody.contains("""href="/credits""""))
+
+            // Serve image credits HTML page and JSON API
+            val creditsHtmlRes = client.get("/credits")
+            assertEquals(HttpStatusCode.OK, creditsHtmlRes.status)
+            assertTrue(creditsHtmlRes.bodyAsText().contains("Image Credits"))
+
+            val creditsApiRes = client.get("/api/credits")
+            assertEquals(HttpStatusCode.OK, creditsApiRes.status)
+            val credits = creditsApiRes.body<List<ImageCreditDto>>()
+            assertTrue(credits.size >= 20, "Expected credits for all quiz images")
+            assertTrue(credits.any { it.questionId == "hotdog" && it.fileName == "danish_hotdog.jpg" })
 
             val cssRes = client.get("/shared/styles.css")
             assertEquals(HttpStatusCode.OK, cssRes.status)

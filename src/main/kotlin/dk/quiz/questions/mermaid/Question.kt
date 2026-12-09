@@ -22,7 +22,7 @@ val question = multipleChoiceQuestion(id = "mermaid") {
     }
 
     explanation = """
-        ![Copenhagen harbor](harbor.jpg)
+        ![The Little Mermaid bronze statue](statue.jpg)
 
         **The Little Mermaid** (*Den lille Havfrue*) was sculpted by Edvard Eriksen and unveiled in **1913**, commissioned by Carlsberg brewer Carl Jacobsen after he saw a ballet adaptation of Andersen's 1837 fairy tale.
     """

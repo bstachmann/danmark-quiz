@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Credits &amp; Licenses — Danmark Quiz</title>
+  <link rel="stylesheet" href="/shared/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="flag-badge" aria-hidden="true"></span>
+        <span>Danmark Quiz</span>
+        <span class="role-tag">Credits</span>
+      </div>
+      <div class="header-meta">
+        <a href="/" class="btn btn-secondary">← Back to Quiz</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="participant-container">
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h1 class="card-title">Image Credits &amp; Licenses</h1>
+          <p class="subtitle">Attribution (BY) and licensing information for every image used in Danmark Quiz.</p>
+        </div>
+        <span id="credits-count-pill" class="pill">Loading...</span>
+      </div>
+
+      <div id="credits-grid" class="credits-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const grid = document.getElementById("credits-grid");
+      const countPill = document.getElementById("credits-count-pill");
+
+      async function loadCredits() {
+        try {
+          const res = await fetch("/api/credits");
+          const items = await res.json();
+          countPill.textContent = `${items.length} Images`;
+          grid.innerHTML = "";
+
+          for (const item of items) {
+            const card = document.createElement("article");
+            card.className = "credit-card";
+
+            const thumbWrap = document.createElement("div");
+            thumbWrap.className = "credit-thumb-wrap";
+            const img = document.createElement("img");
+            img.className = "credit-thumb";
+            img.src = item.imageUrl;
+            img.alt = item.title;
+            img.loading = "lazy";
+            thumbWrap.appendChild(img);
+
+            const body = document.createElement("div");
+            body.className = "credit-body";
+
+            const qTag = document.createElement("div");
+            qTag.className = "eyebrow";
+            qTag.textContent = item.questionTitle;
+
+            const title = document.createElement("h2");
+            title.className = "credit-title";
+            title.textContent = item.title;
+
+            const byLine = document.createElement("p");
+            byLine.className = "credit-meta";
+            const byStrong = document.createElement("strong");
+            byStrong.textContent = "By: ";
+            byLine.appendChild(byStrong);
+            byLine.appendChild(document.createTextNode(item.author));
+
+            const licLine = document.createElement("p");
+            licLine.className = "credit-meta";
+            const licStrong = document.createElement("strong");
+            licStrong.textContent = "License: ";
+            licLine.appendChild(licStrong);
+            if (item.licenseUrl) {
+              const a = document.createElement("a");
+              a.href = item.licenseUrl;
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              a.textContent = item.license;
+              licLine.appendChild(a);
+            } else {
+              licLine.appendChild(document.createTextNode(item.license));
+            }
+
+            const srcLine = document.createElement("p");
+            srcLine.className = "credit-meta";
+            const srcStrong = document.createElement("strong");
+            srcStrong.textContent = "Source: ";
+            srcLine.appendChild(srcStrong);
+            if (item.sourceUrl) {
+              const a = document.createElement("a");
+              a.href = item.sourceUrl;
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              a.textContent = item.sourceName;
+              srcLine.appendChild(a);
+            } else {
+              srcLine.appendChild(document.createTextNode(item.sourceName));
+            }
+
+            body.appendChild(qTag);
+            body.appendChild(title);
+            body.appendChild(byLine);
+            body.appendChild(licLine);
+            body.appendChild(srcLine);
+
+            card.appendChild(thumbWrap);
+            card.appendChild(body);
+            grid.appendChild(card);
+          }
+        } catch (err) {
+          countPill.textContent = "Error";
+          grid.textContent = "Could not load image credits.";
+        }
+      }
+
+      loadCredits();
+    })();
+  </script>
+</body>
+</html>

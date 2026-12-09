@@ -293,13 +293,14 @@ class QuizEngineTest {
     }
 
     @Test
-    fun `participant receives points earned when correct or one of 8 Danish sarcastic quips when wrong`() {
+    fun `participant receives one of 8 Danish sarcastic quips when correct or wrong`() {
         var now = 60_000_000L
         val engine = QuizEngine(QuizRegistry.allQuestions, scope) { now }
         engine.registerParticipant("Freja")
         engine.registerParticipant("Mads")
         engine.registerParticipant("Lukas")
 
+        assertEquals(8, QuizEngine.DANISH_CORRECT_ANSWER_QUIPS.size)
         assertEquals(8, QuizEngine.DANISH_WRONG_ANSWER_QUIPS.size)
         assertNull(engine.participantState("Freja").lastQuestionResult)
 
@@ -316,7 +317,7 @@ class QuizEngineTest {
         assertTrue(frejaResult.isCorrect)
         assertTrue(frejaResult.answered)
         assertEquals(80, frejaResult.pointsEarned)
-        assertTrue(frejaResult.message.contains("+80"))
+        assertTrue(frejaResult.message in QuizEngine.DANISH_CORRECT_ANSWER_QUIPS)
 
         val madsResult = engine.participantState("Mads").lastQuestionResult
         assertNotNull(madsResult)

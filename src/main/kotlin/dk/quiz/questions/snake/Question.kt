@@ -6,6 +6,8 @@ val question = multipleChoiceQuestion(id = "snake") {
     prompt = """
         # Danish Snakes
 
+        ![Danish forest habitat in Aarhus](forest.jpg)
+
         Denmark's northern climate isn't famous for reptiles, yet several well-known "snakes" call the country home—both in nature and in the capital.
 
         ## Which kind of snake is **NOT** native to Denmark?

@@ -40,6 +40,20 @@ data class ErrorResponse(
     val error: String,
 )
 
+@Serializable
+data class ImageCreditDto(
+    val questionId: String,
+    val questionTitle: String,
+    val fileName: String,
+    val imageUrl: String,
+    val title: String,
+    val author: String,
+    val license: String,
+    val licenseUrl: String? = null,
+    val sourceName: String,
+    val sourceUrl: String? = null,
+)
+
 // --- Shared State DTOs ---
 
 @Serializable

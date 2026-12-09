@@ -6,6 +6,8 @@ val question = multipleChoiceQuestion(id = "fashion") {
     prompt = """
         # Danish Historical Fashion
 
+        ![Viking Ship Museum on Roskilde Fjord](viking_museum.jpg)
+
         From the Bronze Age to the Renaissance, Danish history is packed with surprisingly bold fashion choices—and one very famous pop-culture myth.
 
         ## Which of these did Danes in the past **NOT** wear?
@@ -20,6 +22,8 @@ val question = multipleChoiceQuestion(id = "fashion") {
     }
 
     explanation = """
+        ![Reconstruction of the Bronze Age Egtved Girl outfit](egtved.jpg)
+
         **Horned Viking helmets!** Real Viking warriors wore practical rounded iron helmets—the iconic horns were largely a **19th-century** invention popularized by Romantic artists and the 1876 costumes for Wagner's *Ring* operas.
 
         The other four really happened in Denmark:

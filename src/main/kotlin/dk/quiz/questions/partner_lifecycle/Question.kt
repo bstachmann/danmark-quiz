@@ -6,6 +6,8 @@ val question = multipleChoiceQuestion(id = "partner-lifecycle") {
     prompt = """
         # Partner Lifecycle
 
+        ![Modern business architecture in Ørestad, Copenhagen](orestad.jpg)
+
         ## Which one is Danish?
     """
 

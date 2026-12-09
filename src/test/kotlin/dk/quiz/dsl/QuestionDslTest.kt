@@ -2,6 +2,7 @@ package dk.quiz.dsl
 
 import dk.quiz.model.Answer
 import dk.quiz.model.MultipleChoiceQuestion
+import dk.quiz.questions.ImageCredits
 import dk.quiz.questions.QuizRegistry
 import dk.quiz.web.MarkdownRenderer
 import kotlin.test.Test
@@ -39,7 +40,20 @@ class QuestionDslTest {
                 val loaded = MarkdownRenderer.loadQuestionAsset(q, asset, classLoader)
                 assertNotNull(loaded, "Missing asset '$asset' for question '${q.id}' in package '${q.assetPackage}'")
                 assertTrue(loaded.first.isNotEmpty(), "Asset '$asset' should not be empty")
+
+                val credit = ImageCredits.find(q.id, asset)
+                assertNotNull(credit, "Missing ImageCredits attribution for '${q.id}/$asset'")
+                assertTrue(credit.author.isNotBlank(), "Author (BY) must not be blank for '${q.id}/$asset'")
+                assertTrue(credit.license.isNotBlank(), "License must not be blank for '${q.id}/$asset'")
             }
+        }
+
+        // Verify every entry in ImageCredits points to an existing asset
+        val questionById = questions.associateBy { it.id }
+        for (credit in ImageCredits.all) {
+            val q = assertNotNull(questionById[credit.questionId], "Unknown questionId '${credit.questionId}' in ImageCredits")
+            val loaded = MarkdownRenderer.loadQuestionAsset(q, credit.fileName, classLoader)
+            assertNotNull(loaded, "Credit entry '${credit.questionId}/${credit.fileName}' does not exist on classpath")
         }
 
         // Verify pseudo-random shuffling distributes correct answers across indices (not all stuck at index 0)

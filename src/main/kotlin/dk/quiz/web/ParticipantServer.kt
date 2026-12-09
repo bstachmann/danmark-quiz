@@ -2,6 +2,7 @@ package dk.quiz.web
 
 import dk.quiz.engine.QuizEngine
 import dk.quiz.model.*
+import dk.quiz.questions.ImageCredits
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
@@ -54,6 +55,34 @@ fun Application.configureParticipantServer(engine: QuizEngine) {
                 ?.use { it.readText() }
                 ?: return@get call.respond(HttpStatusCode.NotFound, "Participant UI not found")
             call.respondText(html, ContentType.Text.Html.withCharset(Charsets.UTF_8))
+        }
+
+        get("/credits") {
+            val html = call.application.environment.classLoader
+                .getResourceAsStream("static/participant/credits.html")
+                ?.bufferedReader(Charsets.UTF_8)
+                ?.use { it.readText() }
+                ?: return@get call.respond(HttpStatusCode.NotFound, "Credits page not found")
+            call.respondText(html, ContentType.Text.Html.withCharset(Charsets.UTF_8))
+        }
+
+        get("/api/credits") {
+            val titleById = engine.questions.associate { it.id to it.title }
+            val dtos = ImageCredits.all.map { credit ->
+                ImageCreditDto(
+                    questionId = credit.questionId,
+                    questionTitle = titleById[credit.questionId] ?: credit.questionId,
+                    fileName = credit.fileName,
+                    imageUrl = MarkdownRenderer.resolveAssetUrl(credit.questionId, credit.fileName),
+                    title = credit.title,
+                    author = credit.author,
+                    license = credit.license,
+                    licenseUrl = credit.licenseUrl,
+                    sourceName = credit.sourceName,
+                    sourceUrl = credit.sourceUrl,
+                )
+            }
+            call.respond(dtos)
         }
 
         get("/api/questions/{questionId}/assets/{path...}") {

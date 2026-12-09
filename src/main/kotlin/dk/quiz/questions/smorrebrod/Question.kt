@@ -6,6 +6,8 @@ val question = multipleChoiceQuestion(id = "smorrebrod") {
     prompt = """
         # The Letter Ø
 
+        ![The Danish letter Ø](letter_o.svg)
+
         Danish loves the letter **ø**—especially in its traditional cuisine. One classic Danish dish even became famous far beyond Denmark thanks to a rather chaotic Swedish cook.
 
         ## Which Danish food was made popular by a Swedish cook?
@@ -18,6 +20,8 @@ val question = multipleChoiceQuestion(id = "smorrebrod") {
     }
 
     explanation = """
+        ![Traditional Danish Smørrebrød in Copenhagen](smorrebrod.jpg)
+
         **Smørrebrød!** The chaotic **Swedish Chef** from ***The Muppet Show*** famously chanted *"Smørrebrød, smørrebrød, røm pøm pøm pøm!"* (especially iconic in the German version of the show)—putting Denmark's signature open-faced rye bread sandwich on the pop-culture map, despite supposedly being Swedish!
 
         - **Smørrebrød** (*"buttered bread"*): traditional open-faced dark rye bread loaded with toppings.
