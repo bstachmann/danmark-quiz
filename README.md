@@ -45,9 +45,8 @@ package dk.quiz.questions.`015_example`
 import dk.quiz.dsl.multipleChoiceQuestion
 
 val question = multipleChoiceQuestion(id = "015-example") {
-    title = "Example Title"
     prompt = """
-        # Context Heading
+        # Example Title
 
         ![Illustration](example.jpg)
 
@@ -55,15 +54,16 @@ val question = multipleChoiceQuestion(id = "015-example") {
 
         ## What is the actual question?
     """
-    explanation = """
-        **Option B** is correct because ...
-    """
 
     options {
         option("Option A", "option_a.jpg")
         correct("Option B", "option_b.jpg")
         option("Option C")
     }
+
+    explanation = """
+        **Option B** is correct because ...
+    """
 }
 ```
 

@@ -57,14 +57,16 @@ class QuestionDslTest {
 
                 ## Which city is the capital?
             """
-            explanation = """
-                **Copenhagen** is the capital.
-            """
+
             options {
                 option("Aarhus", "aarhus.jpg")
                 correct("Copenhagen", "copenhagen.jpg")
                 option("Odense")
             }
+
+            explanation = """
+                **Copenhagen** is the capital.
+            """
         }
 
         assertEquals("sample-1", q.id)
