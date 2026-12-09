@@ -28,5 +28,6 @@ object QuizRegistry {
         dk.quiz.questions.smorrebrod.question,
         dk.quiz.questions.birthday25.question,
         dk.quiz.questions.fashion.question,
+        dk.quiz.questions.partner_lifecycle.question,
     )
 }

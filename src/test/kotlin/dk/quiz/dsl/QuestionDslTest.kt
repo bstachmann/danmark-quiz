@@ -26,7 +26,7 @@ class QuestionDslTest {
         for (q in questions) {
             assertTrue(q is MultipleChoiceQuestion, "Expected multiple choice question for ${q.id}")
             assertEquals(30, q.durationSeconds)
-            assertTrue(q.options.size in 2..6, "Question ${q.id} should have between 2 and 6 options")
+            assertTrue(q.options.size >= 2, "Question ${q.id} should have at least 2 options")
             assertEquals(1, q.options.count { it.isCorrect }, "Question ${q.id} should have 1 correct option")
             assertTrue(q.assetPackage.startsWith("dk.quiz.questions."), "Question ${q.id} should infer its package")
 

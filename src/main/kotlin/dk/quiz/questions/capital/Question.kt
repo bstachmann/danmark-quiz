@@ -17,9 +17,9 @@ val question = multipleChoiceQuestion(id = "capital") {
         correct("København")
         option("Hagencop")
         option("Köbenhavn")
-        option("K∅benhavn")
+        option("K\\\\u2205benhavn")
         option("Köbenhafen")
-        option("Hagencøp")
+        option("Hagencøpen")
     }
 
     explanation = """

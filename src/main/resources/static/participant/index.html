@@ -40,8 +40,19 @@
       </form>
     </section>
 
-    <!-- Idle / Ranking split view: Left = Explanation of last query, Right = Ranking list -->
+    <!-- Idle / Ranking split view: Top = Personal result banner, Left = Explanation of last query, Right = Ranking list -->
     <section id="ranking-section" class="ranking-split hidden">
+      <div id="result-banner" class="result-banner hidden" role="status" aria-live="polite">
+        <div class="result-banner-main">
+          <span id="result-banner-icon" class="result-banner-icon" aria-hidden="true"></span>
+          <div>
+            <div id="result-banner-title" class="result-banner-title"></div>
+            <div id="result-banner-sub" class="result-banner-sub"></div>
+          </div>
+        </div>
+        <span id="result-banner-points" class="result-banner-points"></span>
+      </div>
+
       <article id="explanation-card" class="card" aria-label="Last question explanation">
         <div id="explanation-eyebrow" class="eyebrow">Quiz Briefing</div>
         <h2 id="explanation-title" class="card-title">Get Ready!</h2>

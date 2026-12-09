@@ -27,6 +27,12 @@ class QuizEngine(
         val answeredAtMs: Long,
     )
 
+    private data class QuestionOutcome(
+        val isCorrect: Boolean,
+        val answered: Boolean,
+        val pointsEarned: Int,
+    )
+
     private data class ActiveRun(
         val runId: Long,
         val question: Question,
@@ -48,6 +54,8 @@ class QuizEngine(
     private var timerJob: Job? = null
     private var nextRunId: Long = 1L
     private var lastCompletedQuestionId: String? = null
+    private var lastCompletedRunId: Long = 0L
+    private var lastQuestionOutcomes: Map<String, QuestionOutcome> = emptyMap()
 
     private val _version = MutableStateFlow(0L)
     val version: StateFlow<Long> = _version.asStateFlow()
@@ -152,6 +160,8 @@ class QuizEngine(
             activeRun = null
             questionScores.clear()
             lastCompletedQuestionId = null
+            lastCompletedRunId = 0L
+            lastQuestionOutcomes = emptyMap()
             selectedQuestionIndex = 0
             showingExplanation = false
         }
@@ -200,9 +210,12 @@ class QuizEngine(
             participants.addAll(allKnownParticipants)
 
             val scoresForQuestion = LinkedHashMap<String, Int>()
+            val outcomesForQuestion = LinkedHashMap<String, QuestionOutcome>()
             for (nickname in allKnownParticipants) {
                 val submission = run.submissions[nickname]
-                val score = if (submission != null && run.question.isCorrect(submission.answer)) {
+                val answered = submission != null
+                val correct = submission != null && run.question.isCorrect(submission.answer)
+                val score = if (correct) {
                     calculateScore(
                         answeredAtMs = submission.answeredAtMs,
                         startedAtMs = run.startedAtMs,
@@ -213,11 +226,18 @@ class QuizEngine(
                     0
                 }
                 scoresForQuestion[nickname] = score
+                outcomesForQuestion[nickname] = QuestionOutcome(
+                    isCorrect = correct,
+                    answered = answered,
+                    pointsEarned = score,
+                )
             }
 
             // Overwrite any previous results for this question
             questionScores[run.question.id] = scoresForQuestion
             lastCompletedQuestionId = run.question.id
+            lastCompletedRunId = run.runId
+            lastQuestionOutcomes = outcomesForQuestion
 
             // Clear active run and keep the completed question selected to show its explanation until Next is clicked
             timerJob?.cancel()
@@ -266,6 +286,30 @@ class QuizEngine(
             null
         }
 
+        val lastResultDto = if (run == null && lastQuestion != null && nickname != null) {
+            val outcome = lastQuestionOutcomes[nickname]
+                ?: QuestionOutcome(isCorrect = false, answered = false, pointsEarned = 0)
+            val message = if (outcome.isCorrect) {
+                val unit = if (outcome.pointsEarned == 1) "point" else "points"
+                "Correct! You earned +${outcome.pointsEarned} $unit."
+            } else {
+                pickDanishSarcasticQuip(
+                    runId = lastCompletedRunId,
+                    questionId = lastQuestion.id,
+                    nickname = nickname,
+                )
+            }
+            LastQuestionResultDto(
+                questionId = lastQuestion.id,
+                isCorrect = outcome.isCorrect,
+                answered = outcome.answered,
+                pointsEarned = outcome.pointsEarned,
+                message = message,
+            )
+        } else {
+            null
+        }
+
         val activeDto = run?.let { active ->
             val remainingMs = (active.endsAtMs - now).coerceAtLeast(0L)
             val selectedOption = nickname?.let { name ->
@@ -305,6 +349,7 @@ class QuizEngine(
             rankingTitle = rankingTitle,
             lastCompletedQuestionTitle = lastQuestion?.title,
             lastQuestionExplanation = lastExplanationDto,
+            lastQuestionResult = lastResultDto,
             activeQuestion = activeDto,
             ranking = ranking,
         )
@@ -421,6 +466,23 @@ class QuizEngine(
         const val DEFAULT_QUESTION_DURATION_SECONDS = 30
         const val MIN_DURATION_SECONDS = 5
         const val MAX_DURATION_SECONDS = 120
+
+        val DANISH_WRONG_ANSWER_QUIPS: List<String> = listOf(
+            "Not quite—but hey, according to Janteloven, you shouldn't think you're better than anyone else anyway.",
+            "Bold guess! Completely wrong, of course, but very hyggeligt of you to participate.",
+            "Zero points—roughly the same elevation as Denmark's tallest mountain.",
+            "Wrong answer. Don't worry, we'll just blame it on the flat landscape and a stiff headwind.",
+            "Impressive confidence! Sadly, confidence alone doesn't buy you a smørrebrød.",
+            "Missed it—grab a cup of filter coffee and pretend that was your ironic answer.",
+            "Not even close, but at least you kept the suspense alive for everyone else.",
+            "No points this round—you are officially invited to spend the weekend studying Danish trivia in the rain.",
+        )
+
+        fun pickDanishSarcasticQuip(runId: Long, questionId: String, nickname: String): String {
+            val hash = "$runId|$questionId|$nickname".hashCode()
+            val idx = Math.floorMod(hash, DANISH_WRONG_ANSWER_QUIPS.size)
+            return DANISH_WRONG_ANSWER_QUIPS[idx]
+        }
 
         fun normalizeNickname(raw: String): String {
             val trimmed = raw.trim().replace(Regex("\\s+"), " ")

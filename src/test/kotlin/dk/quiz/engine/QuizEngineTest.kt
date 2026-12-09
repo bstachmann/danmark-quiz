@@ -286,6 +286,48 @@ class QuizEngineTest {
         val participantAfter = engine.participantState("Astrid")
         assertEquals("0/${QuizRegistry.allQuestions.size} Questions", participantAfter.rankingTitle)
         assertNull(participantAfter.lastQuestionExplanation)
+        assertNull(participantAfter.lastQuestionResult)
         assertEquals(2, participantAfter.ranking.size)
+    }
+
+    @Test
+    fun `participant receives points earned when correct or one of 8 Danish sarcastic quips when wrong`() {
+        var now = 60_000_000L
+        val engine = QuizEngine(QuizRegistry.allQuestions, scope) { now }
+        engine.registerParticipant("Freja")
+        engine.registerParticipant("Mads")
+        engine.registerParticipant("Lukas")
+
+        assertEquals(8, QuizEngine.DANISH_WRONG_ANSWER_QUIPS.size)
+        assertNull(engine.participantState("Freja").lastQuestionResult)
+
+        val runId = engine.startCurrentQuestion()
+        now += 6_000L // 24s left -> 80 pts
+        engine.submitAnswer("Freja", Answer.MultipleChoice(correctIndexOf(0)))
+        engine.submitAnswer("Mads", Answer.MultipleChoice(wrongIndexOf(0)))
+        // Lukas does not answer
+        now += 24_000L
+        engine.finishRun(runId)
+
+        val frejaResult = engine.participantState("Freja").lastQuestionResult
+        assertNotNull(frejaResult)
+        assertTrue(frejaResult.isCorrect)
+        assertTrue(frejaResult.answered)
+        assertEquals(80, frejaResult.pointsEarned)
+        assertTrue(frejaResult.message.contains("+80"))
+
+        val madsResult = engine.participantState("Mads").lastQuestionResult
+        assertNotNull(madsResult)
+        assertFalse(madsResult.isCorrect)
+        assertTrue(madsResult.answered)
+        assertEquals(0, madsResult.pointsEarned)
+        assertTrue(madsResult.message in QuizEngine.DANISH_WRONG_ANSWER_QUIPS)
+
+        val lukasResult = engine.participantState("Lukas").lastQuestionResult
+        assertNotNull(lukasResult)
+        assertFalse(lukasResult.isCorrect)
+        assertFalse(lukasResult.answered)
+        assertEquals(0, lukasResult.pointsEarned)
+        assertTrue(lukasResult.message in QuizEngine.DANISH_WRONG_ANSWER_QUIPS)
     }
 }

@@ -82,6 +82,15 @@ data class LastQuestionExplanationDto(
 )
 
 @Serializable
+data class LastQuestionResultDto(
+    val questionId: String,
+    val isCorrect: Boolean,
+    val answered: Boolean,
+    val pointsEarned: Int,
+    val message: String,
+)
+
+@Serializable
 data class ParticipantStateDto(
     val serverTimeMs: Long,
     val nickname: String?,
@@ -92,6 +101,7 @@ data class ParticipantStateDto(
     val rankingTitle: String,
     val lastCompletedQuestionTitle: String? = null,
     val lastQuestionExplanation: LastQuestionExplanationDto? = null,
+    val lastQuestionResult: LastQuestionResultDto? = null,
     val activeQuestion: ActiveQuestionParticipantDto? = null,
     val ranking: List<RankingEntryDto>,
 )

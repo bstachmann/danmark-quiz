@@ -8,6 +8,11 @@
   const nicknamePill = document.getElementById("nickname-pill");
 
   const rankingSection = document.getElementById("ranking-section");
+  const resultBanner = document.getElementById("result-banner");
+  const resultBannerIcon = document.getElementById("result-banner-icon");
+  const resultBannerTitle = document.getElementById("result-banner-title");
+  const resultBannerSub = document.getElementById("result-banner-sub");
+  const resultBannerPoints = document.getElementById("result-banner-points");
   const explanationEyebrow = document.getElementById("explanation-eyebrow");
   const explanationTitle = document.getElementById("explanation-title");
   const explanationCorrect = document.getElementById("explanation-correct");
@@ -135,6 +140,27 @@
   function renderRankingAndExplanation(state) {
     questionSection.classList.add("hidden");
     rankingSection.classList.remove("hidden");
+
+    // Top banner: personal feedback for the last completed question
+    const res = state.lastQuestionResult;
+    if (res) {
+      resultBanner.classList.remove("hidden");
+      if (res.isCorrect) {
+        resultBanner.className = "result-banner correct";
+        resultBannerIcon.textContent = "✓";
+        resultBannerTitle.textContent = "Correct answer!";
+        resultBannerSub.textContent = res.message;
+        resultBannerPoints.textContent = `+${res.pointsEarned} pts`;
+      } else {
+        resultBanner.className = "result-banner wrong";
+        resultBannerIcon.textContent = "✕";
+        resultBannerTitle.textContent = res.answered ? "Wrong answer" : "No answer submitted";
+        resultBannerSub.textContent = res.message;
+        resultBannerPoints.textContent = "+0 pts";
+      }
+    } else {
+      resultBanner.classList.add("hidden");
+    }
 
     // Left half: Explanation of last completed question
     const exp = state.lastQuestionExplanation;
