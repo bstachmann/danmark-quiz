@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Danmark Quiz — Admin</title>
+  <link rel="stylesheet" href="/shared/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="flag-badge" aria-hidden="true"></span>
+        <span>Danmark Quiz</span>
+        <span class="role-tag">Admin</span>
+      </div>
+      <div class="header-meta">
+        <span id="admin-progress-pill" class="pill">0/5 Questions</span>
+        <span id="admin-status-pill" class="pill">Idle</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-container">
+    <!-- Upper half: Current question selector, Start/Cancel button, live preview -->
+    <section class="card" aria-label="Question controls">
+      <div class="card-header">
+        <div>
+          <h1 class="card-title">Current Question</h1>
+          <p class="subtitle">Select a question and press Start. Re-running a completed question overwrites its previous scores.</p>
+        </div>
+        <span id="answered-pill" class="pill hidden">0 / 0 answered</span>
+      </div>
+
+      <div class="admin-controls-row">
+        <select id="question-select" class="select" aria-label="Select question"></select>
+        <button id="start-cancel-btn" type="button" class="btn btn-primary">Start Question</button>
+      </div>
+      <div id="admin-error" class="error-text" role="alert"></div>
+
+      <div id="admin-timer-wrap" class="timer-wrap hidden">
+        <div class="timer-meta">
+          <span>Question running</span>
+          <span id="admin-timer" class="timer-value">30s</span>
+        </div>
+        <div class="progress-track">
+          <div id="admin-progress-bar" class="progress-fill" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <div class="admin-preview">
+        <p id="preview-prompt" class="admin-preview-prompt"></p>
+        <div id="preview-options" class="admin-options-grid"></div>
+      </div>
+    </section>
+
+    <!-- Lower half: Score table (questions x participants) with top sum row -->
+    <section class="card" aria-label="Scoreboard">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Scores</h2>
+          <p class="subtitle">Participants sorted by total score, then name.</p>
+        </div>
+        <span id="participant-count-pill" class="pill">0 Participants</span>
+      </div>
+
+      <div id="table-empty" class="empty-state">
+        No participants have joined yet. Share <strong>http://localhost:8080</strong> with players.
+      </div>
+
+      <div id="table-scroll" class="table-scroll hidden">
+        <table class="score-table">
+          <thead id="score-thead"></thead>
+          <tbody id="score-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+package dk.quiz.web
+
+import dk.quiz.engine.QuizEngine
+import dk.quiz.model.*
+import dk.quiz.questions.QuizRegistry
+import io.ktor.client.call.*
+import io.ktor.client.plugins.contentnegotiation.*
+import io.ktor.client.request.*
+import io.ktor.client.statement.*
+import io.ktor.http.*
+import io.ktor.serialization.kotlinx.json.*
+import io.ktor.server.testing.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class WebRoutesTest {
+
+    @Test
+    fun `participant join sets cookie and supports Danish characters`() = testApplication {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val engine = QuizEngine(QuizRegistry.allQuestions, scope)
+        application { configureParticipantServer(engine) }
+
+        val client = createClient {
+            install(ContentNegotiation) { json(quizJson) }
+        }
+
+        try {
+            // Serve HTML UI and static assets
+            val htmlRes = client.get("/")
+            assertEquals(HttpStatusCode.OK, htmlRes.status)
+            assertTrue(htmlRes.bodyAsText().contains("Danmark Quiz"))
+
+            val cssRes = client.get("/shared/styles.css")
+            assertEquals(HttpStatusCode.OK, cssRes.status)
+            assertTrue(cssRes.bodyAsText().contains("--primary"))
+
+            val jsRes = client.get("/static/app.js")
+            assertEquals(HttpStatusCode.OK, jsRes.status)
+            assertTrue(jsRes.bodyAsText().contains("/api/events"))
+
+            // Initially no nickname cookie
+            val meBefore = client.get("/api/me").body<MeResponse>()
+            assertNull(meBefore.nickname)
+
+            // Cannot submit answer without cookie
+            val unauth = client.post("/api/answer") {
+                contentType(ContentType.Application.Json)
+                setBody(SubmitAnswerRequest(optionIndex = 0))
+            }
+            assertEquals(HttpStatusCode.Unauthorized, unauth.status)
+
+            // Join with Danish nickname
+            val joinRes = client.post("/api/join") {
+                contentType(ContentType.Application.Json)
+                setBody(JoinRequest(nickname = "Søren Østergård"))
+            }
+            assertEquals(HttpStatusCode.OK, joinRes.status)
+            val joinBody = joinRes.body<JoinResponse>()
+            assertEquals("Søren Østergård", joinBody.nickname)
+
+            val setCookie = joinRes.headers[HttpHeaders.SetCookie]
+            assertNotNull(setCookie)
+            assertTrue(setCookie.contains("$NICKNAME_COOKIE="))
+
+            // Extract cookie pair and call /api/me
+            val cookiePair = setCookie.substringBefore(";")
+            val meAfter = client.get("/api/me") {
+                header(HttpHeaders.Cookie, cookiePair)
+            }.body<MeResponse>()
+            assertEquals("Søren Østergård", meAfter.nickname)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun `admin routes control question selection, start, and cancel`() = testApplication {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val engine = QuizEngine(QuizRegistry.allQuestions, scope)
+        application { configureAdminServer(engine) }
+
+        val client = createClient {
+            install(ContentNegotiation) { json(quizJson) }
+        }
+
+        try {
+            val htmlRes = client.get("/")
+            assertEquals(HttpStatusCode.OK, htmlRes.status)
+            assertTrue(htmlRes.bodyAsText().contains("Admin"))
+
+            val cssRes = client.get("/shared/styles.css")
+            assertEquals(HttpStatusCode.OK, cssRes.status)
+            val jsRes = client.get("/static/app.js")
+            assertEquals(HttpStatusCode.OK, jsRes.status)
+            assertTrue(jsRes.bodyAsText().contains("/api/admin/events"))
+
+            // Select Q3
+            val q3Id = QuizRegistry.allQuestions[2].id
+            val selectRes = client.post("/api/admin/select") {
+                contentType(ContentType.Application.Json)
+                setBody(SelectQuestionRequest(questionId = q3Id))
+            }
+            assertEquals(HttpStatusCode.OK, selectRes.status)
+            val selectedState = selectRes.body<AdminStateDto>()
+            assertEquals(q3Id, selectedState.selectedQuestionId)
+            assertFalse(selectedState.isRunning)
+
+            // Start Q3
+            val startRes = client.post("/api/admin/start")
+            assertEquals(HttpStatusCode.OK, startRes.status)
+            val runningState = startRes.body<AdminStateDto>()
+            assertTrue(runningState.isRunning)
+
+            // Switching while running returns 409 Conflict
+            val blockedSelect = client.post("/api/admin/select") {
+                contentType(ContentType.Application.Json)
+                setBody(SelectQuestionRequest(questionId = QuizRegistry.allQuestions[0].id))
+            }
+            assertEquals(HttpStatusCode.Conflict, blockedSelect.status)
+
+            // Cancel running question
+            val cancelRes = client.post("/api/admin/cancel")
+            assertEquals(HttpStatusCode.OK, cancelRes.status)
+            val afterCancel = cancelRes.body<AdminStateDto>()
+            assertFalse(afterCancel.isRunning)
+            assertEquals(q3Id, afterCancel.selectedQuestionId)
+        } finally {
+            scope.cancel()
+        }
+    }
+}

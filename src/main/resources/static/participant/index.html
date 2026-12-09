@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Danmark Quiz</title>
+  <link rel="stylesheet" href="/shared/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="flag-badge" aria-hidden="true"></span>
+        <span>Danmark Quiz</span>
+      </div>
+      <div class="header-meta">
+        <span id="nickname-pill" class="pill hidden"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Nickname prompt on first visit -->
+    <section id="join-section" class="card join-card hidden">
+      <h1 class="card-title">Welcome to Danmark Quiz</h1>
+      <p class="subtitle">Choose a nickname to join the game. Your nickname will be remembered in a cookie.</p>
+      <form id="join-form" class="join-form">
+        <label for="nickname-input" class="hidden">Nickname</label>
+        <input
+          id="nickname-input"
+          class="input"
+          type="text"
+          maxlength="30"
+          placeholder="Enter your nickname..."
+          autocomplete="nickname"
+          required
+        />
+        <button id="join-btn" type="submit" class="btn btn-primary">Join Quiz</button>
+        <div id="join-error" class="error-text" role="alert"></div>
+      </form>
+    </section>
+
+    <!-- Ranking list when no question is running -->
+    <section id="ranking-section" class="card hidden">
+      <div class="card-header">
+        <div>
+          <h1 id="ranking-title" class="card-title">0/5 Questions</h1>
+          <p id="ranking-subtitle" class="subtitle">Waiting for the next question to start...</p>
+        </div>
+        <span id="ranking-status-pill" class="pill">Standby</span>
+      </div>
+
+      <ol id="ranking-list" class="ranking-list"></ol>
+      <div id="ranking-empty" class="empty-state hidden">No participants yet.</div>
+    </section>
+
+    <!-- Active question view -->
+    <section id="question-section" class="card hidden">
+      <div class="card-header">
+        <span id="question-meta" class="pill running">Question 1 of 5</span>
+        <span id="question-title-tag" class="subtitle"></span>
+      </div>
+
+      <div class="timer-wrap">
+        <div class="timer-meta">
+          <span>Time remaining</span>
+          <span id="question-timer" class="timer-value">30s</span>
+        </div>
+        <div class="progress-track">
+          <div id="question-progress" class="progress-fill" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <h1 id="question-prompt" class="question-prompt"></h1>
+      <div id="options-container" class="options-list"></div>
+      <div id="answer-error" class="error-text" role="alert"></div>
+      <p class="hint-text">Faster correct answers score more points. You can switch your choice anytime before time runs out.</p>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

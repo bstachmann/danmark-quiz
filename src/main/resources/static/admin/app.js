@@ -1,0 +1,263 @@
+(() => {
+  const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
+
+  const progressPill = document.getElementById("admin-progress-pill");
+  const statusPill = document.getElementById("admin-status-pill");
+  const answeredPill = document.getElementById("answered-pill");
+  const participantCountPill = document.getElementById("participant-count-pill");
+
+  const questionSelect = document.getElementById("question-select");
+  const startCancelBtn = document.getElementById("start-cancel-btn");
+  const adminError = document.getElementById("admin-error");
+
+  const timerWrap = document.getElementById("admin-timer-wrap");
+  const adminTimer = document.getElementById("admin-timer");
+  const adminProgressBar = document.getElementById("admin-progress-bar");
+
+  const previewPrompt = document.getElementById("preview-prompt");
+  const previewOptions = document.getElementById("preview-options");
+
+  const tableEmpty = document.getElementById("table-empty");
+  const tableScroll = document.getElementById("table-scroll");
+  const scoreThead = document.getElementById("score-thead");
+  const scoreTbody = document.getElementById("score-tbody");
+
+  let currentState = null;
+  let eventSource = null;
+  let timerInterval = null;
+  let timerAnchor = null;
+
+  function init() {
+    fetchStateOnce();
+    connectEvents();
+  }
+
+  function connectEvents() {
+    if (eventSource) eventSource.close();
+    eventSource = new EventSource("/api/admin/events");
+    eventSource.addEventListener("state", (event) => {
+      try {
+        renderState(JSON.parse(event.data));
+      } catch (err) {
+        console.error("Failed to parse admin state event", err);
+      }
+    });
+  }
+
+  async function fetchStateOnce() {
+    try {
+      const res = await fetch("/api/admin/state");
+      if (res.ok) {
+        renderState(await res.json());
+      }
+    } catch (_) {
+      // ignore transient error
+    }
+  }
+
+  questionSelect.addEventListener("change", async () => {
+    if (!currentState || currentState.isRunning) return;
+    adminError.textContent = "";
+    try {
+      const res = await fetch("/api/admin/select", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questionId: questionSelect.value }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        adminError.textContent = data.error || "Could not switch question.";
+        return;
+      }
+      renderState(data);
+    } catch (err) {
+      adminError.textContent = "Network error while switching question.";
+    }
+  });
+
+  startCancelBtn.addEventListener("click", async () => {
+    if (!currentState) return;
+    adminError.textContent = "";
+    const endpoint = currentState.isRunning ? "/api/admin/cancel" : "/api/admin/start";
+    try {
+      const res = await fetch(endpoint, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        adminError.textContent = data.error || "Action failed.";
+        return;
+      }
+      renderState(data);
+    } catch (err) {
+      adminError.textContent = "Network error while performing action.";
+    }
+  });
+
+  function renderState(state) {
+    currentState = state;
+
+    // Header status pills
+    progressPill.textContent = state.allQuestionsCompleted
+      ? `Final Results (${state.completedCount}/${state.totalQuestions})`
+      : `${state.completedCount}/${state.totalQuestions} Questions`;
+    progressPill.className = "pill" + (state.allQuestionsCompleted ? " complete" : "");
+
+    if (state.isRunning) {
+      statusPill.textContent = "Running";
+      statusPill.className = "pill running";
+    } else if (state.allQuestionsCompleted) {
+      statusPill.textContent = "Completed";
+      statusPill.className = "pill complete";
+    } else {
+      statusPill.textContent = "Idle";
+      statusPill.className = "pill";
+    }
+
+    participantCountPill.textContent =
+      state.participantCount === 1 ? "1 Participant" : `${state.participantCount} Participants`;
+
+    // Upper half: dropdown + button
+    questionSelect.innerHTML = "";
+    for (const q of state.questions) {
+      const opt = document.createElement("option");
+      opt.value = q.id;
+      const doneMark = q.hasBeenRun ? " ✓" : "";
+      opt.textContent = `${q.index + 1}. ${q.title}${doneMark}`;
+      if (q.id === state.selectedQuestionId) {
+        opt.selected = true;
+      }
+      questionSelect.appendChild(opt);
+    }
+    questionSelect.disabled = state.isRunning;
+
+    if (state.isRunning) {
+      startCancelBtn.textContent = "Cancel Question";
+      startCancelBtn.className = "btn btn-danger";
+      answeredPill.textContent = `${state.answeredCount} / ${state.participantCount} answered`;
+      answeredPill.classList.remove("hidden");
+      timerWrap.classList.remove("hidden");
+      startCountdown(state.remainingMs, state.durationMs);
+    } else {
+      startCancelBtn.textContent = "Start Question";
+      startCancelBtn.className = "btn btn-primary";
+      answeredPill.classList.add("hidden");
+      timerWrap.classList.add("hidden");
+      stopCountdown();
+    }
+
+    // Current question preview
+    const selectedQ = state.questions.find((q) => q.id === state.selectedQuestionId);
+    if (selectedQ) {
+      previewPrompt.textContent = `Q${selectedQ.index + 1}: ${selectedQ.prompt}`;
+      previewOptions.innerHTML = "";
+      for (const opt of selectedQ.options) {
+        const chip = document.createElement("div");
+        chip.className = "admin-option-chip" + (opt.isCorrect ? " correct" : "");
+        const letter = LETTERS[opt.index] || String(opt.index + 1);
+        chip.textContent = `${letter}. ${opt.text}` + (opt.isCorrect ? " ✓" : "");
+        previewOptions.appendChild(chip);
+      }
+    }
+
+    // Lower half: Score table (questions x participants) with Sum row at top
+    renderScoreTable(state);
+  }
+
+  function renderScoreTable(state) {
+    if (!state.participants || state.participants.length === 0) {
+      tableEmpty.classList.remove("hidden");
+      tableScroll.classList.add("hidden");
+      return;
+    }
+
+    tableEmpty.classList.add("hidden");
+    tableScroll.classList.remove("hidden");
+
+    // Table header: Question | Participant columns
+    scoreThead.innerHTML = "";
+    const headRow = document.createElement("tr");
+    const qTh = document.createElement("th");
+    qTh.textContent = "Question";
+    headRow.appendChild(qTh);
+
+    for (const p of state.participants) {
+      const th = document.createElement("th");
+      th.textContent = p.nickname;
+      headRow.appendChild(th);
+    }
+    scoreThead.appendChild(headRow);
+
+    // Table body: Sum row at top, followed by each question row
+    scoreTbody.innerHTML = "";
+
+    const sumRow = document.createElement("tr");
+    sumRow.className = "sum-row";
+    const sumLabel = document.createElement("td");
+    sumLabel.textContent = "Sum";
+    sumRow.appendChild(sumLabel);
+
+    for (const p of state.participants) {
+      const td = document.createElement("td");
+      td.textContent = String(p.totalScore);
+      sumRow.appendChild(td);
+    }
+    scoreTbody.appendChild(sumRow);
+
+    for (const row of state.scoreRows) {
+      const tr = document.createElement("tr");
+      if (state.isRunning && row.questionId === state.selectedQuestionId) {
+        tr.className = "active-row";
+      }
+
+      const labelTd = document.createElement("td");
+      labelTd.textContent = `${row.questionIndex + 1}. ${row.questionTitle}`;
+      tr.appendChild(labelTd);
+
+      for (const score of row.scores) {
+        const td = document.createElement("td");
+        if (score === null || score === undefined) {
+          td.textContent = "–";
+          td.className = "score-pending";
+        } else {
+          td.textContent = String(score);
+          td.className = score > 0 ? "score-positive" : "score-zero";
+        }
+        tr.appendChild(td);
+      }
+      scoreTbody.appendChild(tr);
+    }
+  }
+
+  function startCountdown(remainingMs, durationMs) {
+    timerAnchor = {
+      receivedAt: performance.now(),
+      remainingMs,
+      durationMs: Math.max(1, durationMs),
+    };
+    updateCountdownUI();
+    if (!timerInterval) {
+      timerInterval = setInterval(updateCountdownUI, 100);
+    }
+  }
+
+  function stopCountdown() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    timerAnchor = null;
+  }
+
+  function updateCountdownUI() {
+    if (!timerAnchor) return;
+    const elapsed = performance.now() - timerAnchor.receivedAt;
+    const leftMs = Math.max(0, timerAnchor.remainingMs - elapsed);
+    const leftSec = Math.ceil(leftMs / 1000);
+    const pct = Math.max(0, Math.min(100, (leftMs / timerAnchor.durationMs) * 100));
+
+    adminTimer.textContent = `${leftSec}s`;
+    adminTimer.className = "timer-value" + (leftSec <= 5 ? " low" : "");
+    adminProgressBar.style.width = `${pct.toFixed(1)}%`;
+  }
+
+  init();
+})();
