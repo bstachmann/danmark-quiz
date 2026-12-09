@@ -17,6 +17,6 @@ val question = multipleChoiceQuestion(id = "partner-lifecycle") {
     }
 
     explanation = """
-        Just ask the Alexandra ;-)
+        Just ask the Alexandra :)
     """
 }
