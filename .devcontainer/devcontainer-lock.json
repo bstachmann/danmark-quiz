@@ -1,0 +1,9 @@
+{
+  "features": {
+    "ghcr.io/devcontainers-extra/features/kotlin-sdkman:2": {
+      "version": "2.0.16",
+      "resolved": "ghcr.io/devcontainers-extra/features/kotlin-sdkman@sha256:316e150359c506a0509845a7f44f22e4f0a82ddb8be27ed511ca41447417cf12",
+      "integrity": "sha256:316e150359c506a0509845a7f44f22e4f0a82ddb8be27ed511ca41447417cf12"
+    }
+  }
+}
