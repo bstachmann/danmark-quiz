@@ -36,12 +36,20 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
 .hidden {
   display: none !important;
 }
 
 /* Header */
 .topbar {
+  flex: 0 0 auto;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   position: sticky;
@@ -50,9 +58,8 @@ html, body {
 }
 
 .topbar-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 12px 20px;
+  width: 100%;
+  padding: 10px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -144,19 +151,24 @@ html, body {
 
 /* Containers & Cards */
 .participant-container {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 18px 20px 28px;
+  width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+}
+
+.participant-container > .card:not(.join-card):not(.question-stage) {
+  flex: 1 1 auto;
 }
 
 .admin-container {
-  max-width: 1180px;
-  margin: 18px auto;
-  padding: 0 20px 32px;
+  width: 100%;
+  flex: 1 1 auto;
+  padding: 16px 20px 24px;
   display: grid;
   grid-template-rows: auto 1fr;
-  gap: 20px;
-  min-height: calc(100vh - 82px);
+  gap: 16px;
 }
 
 .card {
@@ -353,14 +365,57 @@ html, body {
 .markdown-content img.md-image {
   display: block;
   max-width: 100%;
-  max-height: 240px;
+  max-height: 360px;
   width: auto;
   height: auto;
   border-radius: 10px;
   margin: 10px 0 12px;
   border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
+  object-fit: contain;
+}
+
+.markdown-content p:has(> img.md-image + img.md-image) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.markdown-content p:has(> img.md-image + img.md-image) > img.md-image {
+  margin: 0;
+  max-height: 300px;
+  max-width: calc(50% - 6px);
+}
+
+.markdown-content ul:has(> li > img.md-image) {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.markdown-content li:has(> img.md-image) {
+  display: flow-root;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.96rem;
+  line-height: 1.45;
+}
+
+.markdown-content li:has(> img.md-image) > img.md-image {
+  float: left;
+  width: 108px;
+  height: 76px;
+  max-height: none;
+  margin: 2px 14px 4px 0;
   object-fit: cover;
+  object-position: center 25%;
+  border-radius: 7px;
 }
 
 /* Timer bar */
@@ -406,8 +461,9 @@ html, body {
 
 /* Participant Nickname Gate */
 .join-card {
+  width: 100%;
   max-width: 460px;
-  margin: 56px auto;
+  margin: auto;
   text-align: left;
   box-shadow: var(--shadow-md);
 }
@@ -421,10 +477,16 @@ html, body {
 
 /* Participant Split Ranking + Explanation View */
 .ranking-split {
+  flex: 1 1 auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  align-items: start;
+  grid-template-rows: 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.ranking-split:has(.result-banner:not(.hidden)) {
+  grid-template-rows: auto 1fr;
 }
 
 .result-banner {
@@ -506,8 +568,10 @@ html, body {
 }
 
 @media (max-width: 859px) {
-  .ranking-split {
+  .ranking-split,
+  .ranking-split:has(.result-banner:not(.hidden)) {
     grid-template-columns: 1fr;
+    grid-template-rows: auto;
   }
 }
 
@@ -530,20 +594,35 @@ html, body {
   color: var(--text-muted);
 }
 
-/* Participant Active Question Layout: Upper 2/3 prompt + Lower 1/3 options grid on desktop */
+/* Participant Active Question Layout: Full-height prompt + compact auto-sized options grid */
 .question-stage {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
 .question-prompt-body {
+  flex: 1 1 auto;
   padding-right: 4px;
+}
+
+.options-footer-block {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.options-footer-block .error-text:empty {
+  display: none;
 }
 
 .options-grid {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   grid-template-columns: 1fr;
 }
 
@@ -553,7 +632,7 @@ html, body {
   align-items: center;
   gap: 12px;
   text-align: left;
-  padding: 12px 14px;
+  padding: 10px 14px;
   border-radius: var(--radius-sm);
   border: 2px solid var(--border);
   background: var(--surface);
@@ -581,8 +660,8 @@ html, body {
 }
 
 .option-thumb {
-  width: 84px;
-  height: 62px;
+  width: 72px;
+  height: 54px;
   border-radius: 6px;
   object-fit: cover;
   flex-shrink: 0;
@@ -599,11 +678,6 @@ html, body {
 }
 
 .option-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
   line-height: 1.3;
 }
 
@@ -635,17 +709,29 @@ html, body {
 }
 
 .hint-text {
-  margin: 4px 0 0;
+  margin: 0;
   font-size: 0.82rem;
   color: var(--text-muted);
 }
 
-/* Desktop viewport-fitted lower-third options grid */
+/* Desktop full-viewport active question layout with compact auto-sized options */
 @media (min-width: 768px) {
+  body:has(#question-section:not(.hidden)) {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  body:has(#question-section:not(.hidden)) .participant-container {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
   .question-stage {
-    height: calc(100vh - 96px);
-    min-height: 520px;
-    max-height: 920px;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
   }
 
   .question-header-block {
@@ -656,61 +742,60 @@ html, body {
     flex: 1 1 0;
     min-height: 0;
     overflow-y: auto;
+    display: flex;
+    flex-direction: column;
     padding: 4px 8px 8px 0;
   }
 
+  .question-prompt-body > * {
+    flex: 0 0 auto;
+  }
+
+  .question-prompt-body > p:has(> img.md-image:only-child) {
+    flex: 0 1 auto;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .question-prompt-body img.md-image {
-    max-height: 24vh;
+    max-height: 45vh;
+    object-fit: contain;
+  }
+
+  .question-prompt-body > p:has(> img.md-image:only-child) > img.md-image {
+    flex: 0 1 auto;
+    min-height: 0;
+    margin: 0;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
   }
 
   .options-footer-block {
-    flex: 0 0 33vh;
-    min-height: 170px;
-    max-height: 36vh;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    border-top: 1px solid var(--border);
-    padding-top: 12px;
+    flex: 0 0 auto;
   }
 
   .options-grid {
-    flex: 1 1 0;
-    min-height: 0;
-    height: 100%;
+    flex: 0 0 auto;
   }
 
   .options-grid[data-grid="2x1"] {
     grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: 1fr;
   }
 
   .options-grid[data-grid="3x1"] {
     grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: 1fr;
   }
 
   .options-grid[data-grid="2x2"] {
     grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(2, 1fr);
   }
 
   .options-grid[data-grid="3x2"] {
     grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(2, 1fr);
-  }
-
-  .option-btn {
-    height: 100%;
-    min-height: 0;
-    padding: 10px 12px;
-  }
-
-  .option-thumb {
-    height: 100%;
-    width: auto;
-    max-width: 44%;
-    aspect-ratio: 4 / 3;
   }
 }
 
@@ -982,8 +1067,19 @@ html, body {
   font-size: 1.05rem;
 }
 
-.admin-preview .markdown-content img.md-image {
+.admin-preview .markdown-content img.md-image,
+.admin-preview .markdown-content p:has(> img.md-image + img.md-image) > img.md-image {
   max-height: 150px;
+}
+
+.admin-preview .markdown-content li:has(> img.md-image) {
+  background: var(--surface);
+}
+
+.admin-preview .markdown-content li:has(> img.md-image) > img.md-image {
+  width: 80px;
+  height: 56px;
+  max-height: none;
 }
 
 .admin-options-grid {
@@ -1134,9 +1230,9 @@ html, body {
 
 /* Participant Footer & Credits Page */
 .site-footer {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 6px 20px 22px;
+  width: 100%;
+  flex: 0 0 auto;
+  padding: 4px 16px 10px;
   text-align: center;
   font-size: 0.84rem;
   color: var(--text-muted);

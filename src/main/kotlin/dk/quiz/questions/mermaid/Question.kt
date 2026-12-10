@@ -15,7 +15,6 @@ val question = multipleChoiceQuestion(id = "mermaid") {
 
     options {
         correct("The Little Mermaid")
-        option("The Ugly Duckling")
         option("Thumbelina")
         option("The Snow Queen")
         option("The Steadfast Tin Soldier")

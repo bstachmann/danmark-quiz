@@ -6,11 +6,11 @@ val question = multipleChoiceQuestion(id = "smorrebrod") {
     prompt = """
         # The Letter Ø
 
-        ![The Danish letter Ø](letter_o.svg)
+        ![The Danish letter Ø](letter_o.svg) ![The Swedish Chef from The Muppet Show](swedish_chef.png)
 
         Danish loves the letter **ø**—especially in its traditional cuisine. One classic Danish dish even became famous far beyond Denmark thanks to a rather chaotic Swedish cook.
 
-        ## Which Danish food was made popular by a Swedish cook?
+        ## Which Danish food was made popular by a **Swedish cook**?
     """
 
     options {

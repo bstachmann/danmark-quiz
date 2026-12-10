@@ -16,9 +16,8 @@ val question = multipleChoiceQuestion(id = "julefrokost") {
     options {
         correct("Causing divorces")
         option("Quietly meditating over rice pudding")
-        option("Mandatory 6 a.m. ice-bath meetings")
-        option("Gifting coworkers live herring")
-        option("Ending strictly at 3 p.m. with herbal tea")
+        option("Bathing in the baltic sea")
+        option("Gifting a real herring")
     }
 
     explanation = """

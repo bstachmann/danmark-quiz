@@ -6,7 +6,7 @@ val question = multipleChoiceQuestion(id = "snake") {
     prompt = """
         # Danish Snakes
 
-        ![Danish forest habitat in Aarhus](forest.jpg)
+        ![Illustration of snakes in grass](snakes.jpg)
 
         Denmark's northern climate isn't famous for reptiles, yet several well-known snakes call the country home.
 
@@ -14,18 +14,17 @@ val question = multipleChoiceQuestion(id = "snake") {
     """
 
     options {
-        correct("Kobberhoved")
-        option("Snog")
-        option("Hugorm")
+        correct("Python molurus")
+        option("Natrix natrix")
         option("Cykelslangen")
     }
 
     explanation = """
         ![Cykelslangen bicycle bridge in Copenhagen](cykelslangen.jpg)
 
-        **Kobberhoved** (*Copperhead*) is a venomous pit viper native to North America—not Denmark!
+        ***Python molurus*** (the **Indian python**) is a large constrictor native to South Asia—not Denmark!
 
-        - **Snog** (*grass snake*) and **Hugorm** (*European adder*) are Denmark's two native snake species.
+        - ***Natrix natrix*** (the **grass snake**, Danish *snog*) is a harmless snake native to Denmark.
         - **Cykelslangen** (*"The Bicycle Snake"*) is Copenhagen's iconic 220-meter-long, bright orange elevated cycling bridge winding high above the harbor at Fisketorvet—exclusively native to Denmark since 2014!
     """
 }

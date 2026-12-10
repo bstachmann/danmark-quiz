@@ -17,9 +17,7 @@ val question = multipleChoiceQuestion(id = "birthday25") {
         correct("Getting tied up and doused in cinnamon")
         option("Getting a Danish flag placed on the table")
         option("Having to sweep the town square in pajamas")
-        option("Being thrown into the nearest harbor at midnight")
         option("Wearing a Viking helmet to work all day")
-        option("Baking 25 pastries for every neighbor")
     }
 
     explanation = """

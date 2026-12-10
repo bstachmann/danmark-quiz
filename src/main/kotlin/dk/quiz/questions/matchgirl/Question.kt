@@ -14,11 +14,9 @@ val question = multipleChoiceQuestion(id = "matchgirl") {
     """
 
     options {
-        correct("A little girl freezing to death on a winter night")
+        correct("A poor girl freezing to death on a winter night")
         option("A greedy merchant getting visited by three ghosts")
         option("A wicked baker trapping naughty children inside a gingerbread oven")
-        option("A cursed nutcracker dragging a prince into the icy underworld")
-        option("A lonely clockmaker turning villagers into wind-up toys")
     }
 
     explanation = """

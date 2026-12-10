@@ -16,9 +16,7 @@ val question = multipleChoiceQuestion(id = "mountain") {
     options {
         correct("~171 m")
         option("~78 m")
-        option("~342 m")
         option("~615 m")
-        option("~1,120 m")
     }
 
     explanation = """

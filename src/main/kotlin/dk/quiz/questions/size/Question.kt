@@ -8,14 +8,13 @@ val question = multipleChoiceQuestion(id = "size") {
 
         ![Satellite view of mainland Denmark and Northern Germany](denmark_perspective.jpg)
 
-        ## How much bigger is Denmark than Germany?
+        ## How much **bigger** is Denmark than Germany?
     """
 
     options {
         correct("6x")
         option("3x")
         option("1.5x")
-        option("0.5x (smaller)")
         option("0.12x (much smaller)")
     }
 

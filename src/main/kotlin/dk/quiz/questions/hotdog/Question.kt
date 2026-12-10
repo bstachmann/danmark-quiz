@@ -16,9 +16,8 @@ val question = multipleChoiceQuestion(id = "hotdog") {
     options {
         correct("Sauerkraut")
         option("Remoulade")
-        option("Crispy fried onions")
-        option("Pickled cucumber slices")
-        option("Raw diced onions")
+        option("Fried onions")
+        option("Cucumber slices")
     }
 
     explanation = """

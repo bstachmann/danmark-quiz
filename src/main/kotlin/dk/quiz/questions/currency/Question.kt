@@ -14,9 +14,9 @@ val question = multipleChoiceQuestion(id = "currency") {
     """
 
     options {
-        correct("Danish Krone")
+        correct("Krone")
         option("Euro")
-        option("Danish Mark")
+        option("Mark")
         option("Nordic Florin")
     }
 
