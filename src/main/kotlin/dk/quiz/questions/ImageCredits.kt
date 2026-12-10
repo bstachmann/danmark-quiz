@@ -360,6 +360,26 @@ object ImageCredits {
             sourceUrl = "https://commons.wikimedia.org/wiki/File:Niering_%22Hunding%22_1876_-_DPLA_-_87f2bbcbb952221e77406ee07903911a_(page_1).jpg",
         ),
 
+        // rundetaarn
+        ImageCredit(
+            questionId = "rundetaarn",
+            fileName = "exterior.jpg",
+            title = "Kopenhagen (DK), Runder Turm -- 2017 -- 1614",
+            author = "Dietmar Rabich",
+            license = "CC BY-SA 4.0",
+            licenseUrl = "https://creativecommons.org/licenses/by-sa/4.0/",
+            sourceUrl = "https://commons.wikimedia.org/wiki/File:Kopenhagen_(DK),_Runder_Turm_--_2017_--_1614.jpg",
+        ),
+        ImageCredit(
+            questionId = "rundetaarn",
+            fileName = "interior.jpg",
+            title = "The Round Tower (Rundetaarn) Spiral Ramp, Copenhagen",
+            author = "Marek Ślusarczyk",
+            license = "CC BY 3.0",
+            licenseUrl = "https://creativecommons.org/licenses/by/3.0/",
+            sourceUrl = "https://commons.wikimedia.org/wiki/File:002_Copenhagen_landmark_-_The_Round_Tower_(Rundetaarn)_spiral_ramp.jpg",
+        ),
+
         // partner-lifecycle
         ImageCredit(
             questionId = "partner-lifecycle",
