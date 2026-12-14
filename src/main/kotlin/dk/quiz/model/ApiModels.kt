@@ -109,6 +109,7 @@ data class ParticipantStateDto(
     val serverTimeMs: Long,
     val nickname: String?,
     val isRunning: Boolean,
+    val showingQuestion: Boolean = false,
     val showingExplanation: Boolean = false,
     val completedCount: Int,
     val totalQuestions: Int,
@@ -164,6 +165,7 @@ data class AdminScoreRowDto(
 data class AdminStateDto(
     val serverTimeMs: Long,
     val isRunning: Boolean,
+    val showingQuestion: Boolean = false,
     val showingExplanation: Boolean = false,
     val hasNextQuestion: Boolean = false,
     val selectedQuestionId: String,

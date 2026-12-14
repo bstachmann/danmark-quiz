@@ -117,10 +117,12 @@
   startCancelBtn.addEventListener("click", async () => {
     if (!currentState) return;
     adminError.textContent = "";
-    let endpoint = "/api/admin/start";
+    let endpoint = "/api/admin/show";
     if (currentState.isRunning) {
       endpoint = "/api/admin/cancel";
-    } else if (currentState.showingExplanation) {
+    } else if (currentState.showingQuestion) {
+      endpoint = "/api/admin/start";
+    } else if (currentState.showingExplanation && !currentState.hasNextQuestion) {
       endpoint = "/api/admin/next";
     }
     try {
@@ -187,6 +189,9 @@
     if (state.isRunning) {
       statusPill.textContent = "Running";
       statusPill.className = "pill running";
+    } else if (state.showingQuestion) {
+      statusPill.textContent = "Question Shown";
+      statusPill.className = "pill preview";
     } else if (state.allQuestionsCompleted) {
       statusPill.textContent = "Completed";
       statusPill.className = "pill complete";
@@ -229,23 +234,31 @@
       adminRunningLabel.textContent = `Question running — ${ratioText}`;
       timerWrap.classList.remove("hidden");
       startCountdown(state.remainingMs, state.durationMs);
-    } else if (state.showingExplanation) {
-      startCancelBtn.textContent = "Next";
+    } else if (state.showingQuestion) {
+      startCancelBtn.textContent = "Start Question";
+      startCancelBtn.className = "btn btn-primary";
+      answeredPill.classList.add("hidden");
+      timerWrap.classList.add("hidden");
+      stopCountdown();
+    } else if (state.showingExplanation && !state.hasNextQuestion) {
+      startCancelBtn.textContent = state.allQuestionsCompleted ? "Show Final Results" : "Done";
       startCancelBtn.className = "btn btn-primary";
       answeredPill.classList.add("hidden");
       timerWrap.classList.add("hidden");
       stopCountdown();
     } else {
-      startCancelBtn.textContent = "Start Question";
+      startCancelBtn.textContent = "Show Question";
       startCancelBtn.className = "btn btn-primary";
       answeredPill.classList.add("hidden");
       timerWrap.classList.add("hidden");
       stopCountdown();
     }
 
-    // Current question preview: show explanation after completion until Next is clicked
+    // Current question preview: show explanation after completion until Show Question is clicked
     const selectedQ = state.questions.find((q) => q.id === state.selectedQuestionId);
-    const previewKey = selectedQ ? `${selectedQ.id}:${state.showingExplanation}` : null;
+    const previewKey = selectedQ
+      ? `${selectedQ.id}:${state.showingExplanation}:${state.showingQuestion}`
+      : null;
     if (selectedQ && lastPreviewKey !== previewKey) {
       lastPreviewKey = previewKey;
       if (state.showingExplanation) {
@@ -264,7 +277,12 @@
         previewOptions.innerHTML = "";
         previewOptions.classList.add("hidden");
       } else {
-        previewEyebrow.classList.add("hidden");
+        if (state.showingQuestion) {
+          previewEyebrow.textContent = `Prompt Visible to Players (Options Hidden) • Q${selectedQ.index + 1}: ${selectedQ.title}`;
+          previewEyebrow.classList.remove("hidden");
+        } else {
+          previewEyebrow.classList.add("hidden");
+        }
         previewCorrect.classList.add("hidden");
         previewPrompt.innerHTML = selectedQ.promptHtml || "";
         previewOptions.classList.remove("hidden");
@@ -332,7 +350,7 @@
 
     for (const row of state.scoreRows) {
       const tr = document.createElement("tr");
-      if (state.isRunning && row.questionId === state.selectedQuestionId) {
+      if ((state.isRunning || state.showingQuestion) && row.questionId === state.selectedQuestionId) {
         tr.className = "active-row";
       }
 

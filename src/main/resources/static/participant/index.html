@@ -182,7 +182,7 @@
           <span id="question-title-tag" class="subtitle"></span>
         </div>
 
-        <div class="timer-wrap">
+        <div id="question-timer-wrap" class="timer-wrap">
           <div class="timer-meta">
             <span>Time remaining</span>
             <span id="question-timer" class="timer-value">30s</span>
@@ -195,7 +195,11 @@
 
       <div id="question-prompt" class="question-prompt-body markdown-content"></div>
 
-      <div class="options-footer-block">
+      <div id="options-waiting" class="options-waiting hidden">
+        Get ready — answer options will appear when the host starts the question.
+      </div>
+
+      <div id="options-footer-block" class="options-footer-block">
         <div id="options-container" class="options-grid"></div>
         <div id="answer-error" class="error-text" role="alert"></div>
         <p class="hint-text">Faster correct answers score more points. You can switch your choice anytime before time runs out.</p>

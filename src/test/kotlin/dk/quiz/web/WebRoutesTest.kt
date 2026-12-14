@@ -126,7 +126,9 @@ class WebRoutesTest {
             assertEquals(HttpStatusCode.OK, cssRes.status)
             val jsRes = client.get("/static/app.js")
             assertEquals(HttpStatusCode.OK, jsRes.status)
-            assertTrue(jsRes.bodyAsText().contains("/api/admin/events"))
+            val adminJs = jsRes.bodyAsText()
+            assertTrue(adminJs.contains("/api/admin/events"))
+            assertTrue(adminJs.contains("/api/admin/show"))
 
             // Select Q3
             val q3Id = QuizRegistry.allQuestions[2].id
@@ -138,12 +140,25 @@ class WebRoutesTest {
             val selectedState = selectRes.body<AdminStateDto>()
             assertEquals(q3Id, selectedState.selectedQuestionId)
             assertFalse(selectedState.isRunning)
+            assertFalse(selectedState.showingQuestion)
+
+            // Show Q3 prompt (before starting)
+            val showRes = client.post("/api/admin/show")
+            assertEquals(HttpStatusCode.OK, showRes.status)
+            val shownState = showRes.body<AdminStateDto>()
+            assertTrue(shownState.showingQuestion)
+            assertFalse(shownState.isRunning)
+            assertEquals(q3Id, shownState.selectedQuestionId)
 
             // Start Q3
             val startRes = client.post("/api/admin/start")
             assertEquals(HttpStatusCode.OK, startRes.status)
             val runningState = startRes.body<AdminStateDto>()
             assertTrue(runningState.isRunning)
+            assertFalse(runningState.showingQuestion)
+
+            // Showing while running returns 409 Conflict
+            assertEquals(HttpStatusCode.Conflict, client.post("/api/admin/show").status)
 
             // Switching while running returns 409 Conflict
             val blockedSelect = client.post("/api/admin/select") {
@@ -159,18 +174,28 @@ class WebRoutesTest {
             assertFalse(afterCancel.isRunning)
             assertEquals(q3Id, afterCancel.selectedQuestionId)
 
-            // Complete Q3 -> shows explanation until POST /api/admin/next advances to Q4
+            // Complete Q3 -> shows explanation until POST /api/admin/show advances to Q4 and reveals prompt
             val runId = engine.startCurrentQuestion()
             assertTrue(engine.finishRun(runId))
             val completedState = client.get("/api/admin/state").body<AdminStateDto>()
             assertTrue(completedState.showingExplanation)
+            assertFalse(completedState.showingQuestion)
             assertEquals(q3Id, completedState.selectedQuestionId)
 
+            val showNextRes = client.post("/api/admin/show")
+            assertEquals(HttpStatusCode.OK, showNextRes.status)
+            val showNextState = showNextRes.body<AdminStateDto>()
+            assertFalse(showNextState.showingExplanation)
+            assertTrue(showNextState.showingQuestion)
+            assertEquals(QuizRegistry.allQuestions[3].id, showNextState.selectedQuestionId)
+
+            // POST /api/admin/next remains available (e.g. for dismissing final question explanation)
             val nextRes = client.post("/api/admin/next")
             assertEquals(HttpStatusCode.OK, nextRes.status)
             val nextState = nextRes.body<AdminStateDto>()
             assertFalse(nextState.showingExplanation)
-            assertEquals(QuizRegistry.allQuestions[3].id, nextState.selectedQuestionId)
+            assertFalse(nextState.showingQuestion)
+            assertEquals(QuizRegistry.allQuestions[4].id, nextState.selectedQuestionId)
 
             // Update question duration slider
             val durationRes = client.post("/api/admin/duration") {
@@ -232,13 +257,24 @@ class WebRoutesTest {
             assertNull(idleState.nickname)
             assertNull(idleState.lastQuestionResult)
             assertFalse(idleState.isRunning)
+            assertFalse(idleState.showingQuestion)
             assertFalse(idleState.allQuestionsCompleted)
             assertEquals(1, idleState.ranking.size)
+
+            // Showing-question state exposes prompt without options
+            engine.showQuestion()
+            val promptOnlyState = client.get("/api/state").body<ParticipantStateDto>()
+            assertFalse(promptOnlyState.isRunning)
+            assertTrue(promptOnlyState.showingQuestion)
+            assertNotNull(promptOnlyState.activeQuestion)
+            assertTrue(promptOnlyState.activeQuestion.promptHtml.isNotBlank())
+            assertTrue(promptOnlyState.activeQuestion.options.isEmpty())
 
             // Running state exposes question & options without selection or personal result
             val runId = engine.startCurrentQuestion()
             val runningState = client.get("/api/state").body<ParticipantStateDto>()
             assertTrue(runningState.isRunning)
+            assertFalse(runningState.showingQuestion)
             assertNotNull(runningState.activeQuestion)
             assertNull(runningState.activeQuestion.selectedOptionIndex)
             assertTrue(runningState.activeQuestion.options.isNotEmpty())

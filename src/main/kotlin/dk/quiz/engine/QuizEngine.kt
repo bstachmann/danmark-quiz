@@ -48,6 +48,7 @@ class QuizEngine(
     private val questionScores = LinkedHashMap<String, Map<String, Int>>()
 
     private var selectedQuestionIndex: Int = 0
+    private var showingQuestion: Boolean = false
     private var showingExplanation: Boolean = false
     private var questionDurationSeconds: Int = DEFAULT_QUESTION_DURATION_SECONDS
     private var activeRun: ActiveRun? = null
@@ -78,7 +79,25 @@ class QuizEngine(
             val idx = questions.indexOfFirst { it.id == questionId }
             require(idx >= 0) { "Unknown question id: $questionId" }
             selectedQuestionIndex = idx
+            showingQuestion = false
             showingExplanation = false
+        }
+        notifyChange()
+    }
+
+    /**
+     * Reveals the prompt of the current question (or advances to the next question
+     * when currently showing a post-question explanation) without revealing answer options
+     * or starting the countdown timer yet.
+     */
+    fun showQuestion() {
+        synchronized(lock) {
+            check(activeRun == null) { "Cannot show question while a question is running" }
+            if (showingExplanation && selectedQuestionIndex + 1 < questions.size) {
+                selectedQuestionIndex += 1
+            }
+            showingExplanation = false
+            showingQuestion = true
         }
         notifyChange()
     }
@@ -92,6 +111,7 @@ class QuizEngine(
             if (selectedQuestionIndex + 1 < questions.size) {
                 selectedQuestionIndex += 1
             }
+            showingQuestion = false
             showingExplanation = false
         }
         notifyChange()
@@ -118,6 +138,7 @@ class QuizEngine(
             val resolvedDurationSeconds = questionDurationSeconds
             durationMs = resolvedDurationSeconds * 1000L
             runId = nextRunId++
+            showingQuestion = false
             showingExplanation = false
             activeRun = ActiveRun(
                 runId = runId,
@@ -143,6 +164,7 @@ class QuizEngine(
             timerJob?.cancel()
             timerJob = null
             activeRun = null
+            showingQuestion = false
             current.runId > 0
         }
         if (cancelled) notifyChange()
@@ -163,6 +185,7 @@ class QuizEngine(
             lastCompletedRunId = 0L
             lastQuestionOutcomes = emptyMap()
             selectedQuestionIndex = 0
+            showingQuestion = false
             showingExplanation = false
         }
         notifyChange()
@@ -244,6 +267,7 @@ class QuizEngine(
             timerJob = null
             activeRun = null
             selectedQuestionIndex = run.questionIndex
+            showingQuestion = false
             showingExplanation = true
             true
         }
@@ -286,7 +310,9 @@ class QuizEngine(
             null
         }
 
-        val lastResultDto = if (run == null && lastQuestion != null && nickname != null) {
+        val isShowingQuestion = run == null && showingQuestion
+
+        val lastResultDto = if (run == null && !isShowingQuestion && lastQuestion != null && nickname != null) {
             val outcome = lastQuestionOutcomes[nickname]
                 ?: QuestionOutcome(isCorrect = false, answered = false, pointsEarned = 0)
             val message = if (outcome.isCorrect) {
@@ -313,39 +339,59 @@ class QuizEngine(
             null
         }
 
-        val activeDto = run?.let { active ->
-            val remainingMs = (active.endsAtMs - now).coerceAtLeast(0L)
-            val selectedOption = nickname?.let { name ->
-                (active.submissions[name]?.answer as? Answer.MultipleChoice)?.optionIndex
-            }
-            val options = when (val q = active.question) {
-                is MultipleChoiceQuestion -> q.options.mapIndexed { idx, opt ->
-                    ParticipantOptionDto(
-                        index = idx,
-                        text = opt.text,
-                        imageUrl = opt.image?.let { MarkdownRenderer.resolveAssetUrl(q.id, it) },
-                    )
+        val activeDto = when {
+            run != null -> {
+                val remainingMs = (run.endsAtMs - now).coerceAtLeast(0L)
+                val selectedOption = nickname?.let { name ->
+                    (run.submissions[name]?.answer as? Answer.MultipleChoice)?.optionIndex
                 }
+                val options = when (val q = run.question) {
+                    is MultipleChoiceQuestion -> q.options.mapIndexed { idx, opt ->
+                        ParticipantOptionDto(
+                            index = idx,
+                            text = opt.text,
+                            imageUrl = opt.image?.let { MarkdownRenderer.resolveAssetUrl(q.id, it) },
+                        )
+                    }
+                }
+                ActiveQuestionParticipantDto(
+                    id = run.question.id,
+                    index = run.questionIndex,
+                    totalQuestions = totalQuestions,
+                    title = run.question.title,
+                    prompt = run.question.prompt,
+                    promptHtml = MarkdownRenderer.render(run.question.prompt, run.question.id),
+                    type = run.question.type,
+                    options = options,
+                    durationSeconds = run.durationSeconds,
+                    remainingMs = remainingMs,
+                    selectedOptionIndex = selectedOption,
+                )
             }
-            ActiveQuestionParticipantDto(
-                id = active.question.id,
-                index = active.questionIndex,
-                totalQuestions = totalQuestions,
-                title = active.question.title,
-                prompt = active.question.prompt,
-                promptHtml = MarkdownRenderer.render(active.question.prompt, active.question.id),
-                type = active.question.type,
-                options = options,
-                durationSeconds = active.durationSeconds,
-                remainingMs = remainingMs,
-                selectedOptionIndex = selectedOption,
-            )
+            isShowingQuestion -> {
+                val q = questions[selectedQuestionIndex]
+                ActiveQuestionParticipantDto(
+                    id = q.id,
+                    index = selectedQuestionIndex,
+                    totalQuestions = totalQuestions,
+                    title = q.title,
+                    prompt = q.prompt,
+                    promptHtml = MarkdownRenderer.render(q.prompt, q.id),
+                    type = q.type,
+                    options = emptyList(),
+                    durationSeconds = questionDurationSeconds,
+                    remainingMs = questionDurationSeconds * 1000L,
+                    selectedOptionIndex = null,
+                )
+            }
+            else -> null
         }
 
         ParticipantStateDto(
             serverTimeMs = now,
             nickname = nickname,
             isRunning = run != null,
+            showingQuestion = isShowingQuestion,
             showingExplanation = run == null && showingExplanation,
             completedCount = completedCount,
             totalQuestions = totalQuestions,
@@ -413,6 +459,7 @@ class QuizEngine(
         AdminStateDto(
             serverTimeMs = now,
             isRunning = run != null,
+            showingQuestion = run == null && showingQuestion,
             showingExplanation = run == null && showingExplanation,
             hasNextQuestion = selectedQuestionIndex + 1 < questions.size,
             selectedQuestionId = selectedQuestion.id,

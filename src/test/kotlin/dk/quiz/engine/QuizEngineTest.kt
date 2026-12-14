@@ -333,4 +333,105 @@ class QuizEngineTest {
         assertEquals(0, lukasResult.pointsEarned)
         assertTrue(lukasResult.message in QuizEngine.DANISH_WRONG_ANSWER_QUIPS)
     }
+
+    @Test
+    fun `showQuestion reveals prompt without options, then start reveals options, then explanation advances on showQuestion`() {
+        var now = 70_000_000L
+        val engine = QuizEngine(QuizRegistry.allQuestions, scope) { now }
+        engine.registerParticipant("Sofie")
+
+        // Initial idle state: neither showing question nor running
+        val initialAdmin = engine.adminState()
+        assertFalse(initialAdmin.showingQuestion)
+        assertFalse(initialAdmin.isRunning)
+        assertFalse(initialAdmin.showingExplanation)
+        assertNull(engine.participantState("Sofie").activeQuestion)
+
+        // Show Q1 prompt without answer options
+        engine.showQuestion()
+        val shownAdmin = engine.adminState()
+        assertTrue(shownAdmin.showingQuestion)
+        assertFalse(shownAdmin.isRunning)
+        assertFalse(shownAdmin.showingExplanation)
+        assertEquals(QuizRegistry.allQuestions[0].id, shownAdmin.selectedQuestionId)
+
+        val shownParticipant = engine.participantState("Sofie")
+        assertTrue(shownParticipant.showingQuestion)
+        assertFalse(shownParticipant.isRunning)
+        assertNotNull(shownParticipant.activeQuestion)
+        assertEquals(QuizRegistry.allQuestions[0].id, shownParticipant.activeQuestion.id)
+        assertTrue(shownParticipant.activeQuestion.promptHtml.isNotBlank())
+        assertTrue(shownParticipant.activeQuestion.options.isEmpty())
+
+        // Answers cannot be submitted while only the prompt is shown
+        assertFailsWith<IllegalStateException> {
+            engine.submitAnswer("Sofie", Answer.MultipleChoice(correctIndexOf(0)))
+        }
+
+        // Adjusting duration is still allowed while prompt is shown and preserves showingQuestion
+        engine.setQuestionDurationSeconds(45)
+        assertTrue(engine.adminState().showingQuestion)
+        assertEquals(45, engine.participantState("Sofie").activeQuestion?.durationSeconds)
+
+        // Start Q1 -> options appear and timer starts
+        val runId = engine.startCurrentQuestion()
+        val runningAdmin = engine.adminState()
+        assertTrue(runningAdmin.isRunning)
+        assertFalse(runningAdmin.showingQuestion)
+
+        val runningParticipant = engine.participantState("Sofie")
+        assertTrue(runningParticipant.isRunning)
+        assertFalse(runningParticipant.showingQuestion)
+        assertNotNull(runningParticipant.activeQuestion)
+        assertTrue(runningParticipant.activeQuestion.options.isNotEmpty())
+
+        // Cannot showQuestion while running
+        assertFailsWith<IllegalStateException> {
+            engine.showQuestion()
+        }
+
+        // Complete Q1 -> enters explanation phase
+        now += 45_000L
+        assertTrue(engine.finishRun(runId))
+        val explainAdmin = engine.adminState()
+        assertTrue(explainAdmin.showingExplanation)
+        assertFalse(explainAdmin.showingQuestion)
+        assertFalse(explainAdmin.isRunning)
+        assertEquals(QuizRegistry.allQuestions[0].id, explainAdmin.selectedQuestionId)
+
+        val explainParticipant = engine.participantState("Sofie")
+        assertTrue(explainParticipant.showingExplanation)
+        assertFalse(explainParticipant.showingQuestion)
+        assertNull(explainParticipant.activeQuestion)
+        assertNotNull(explainParticipant.lastQuestionExplanation)
+        assertNotNull(explainParticipant.lastQuestionResult)
+
+        // Clicking Show Question after Q1 advances to Q2 and shows Q2's prompt without options
+        engine.showQuestion()
+        val q2ShownAdmin = engine.adminState()
+        assertTrue(q2ShownAdmin.showingQuestion)
+        assertFalse(q2ShownAdmin.showingExplanation)
+        assertFalse(q2ShownAdmin.isRunning)
+        assertEquals(QuizRegistry.allQuestions[1].id, q2ShownAdmin.selectedQuestionId)
+
+        val q2ShownParticipant = engine.participantState("Sofie")
+        assertTrue(q2ShownParticipant.showingQuestion)
+        assertFalse(q2ShownParticipant.showingExplanation)
+        assertNull(q2ShownParticipant.lastQuestionResult)
+        assertNotNull(q2ShownParticipant.activeQuestion)
+        assertEquals(QuizRegistry.allQuestions[1].id, q2ShownParticipant.activeQuestion.id)
+        assertTrue(q2ShownParticipant.activeQuestion.options.isEmpty())
+
+        // Selecting a different question exits showingQuestion back to idle
+        engine.selectQuestion(QuizRegistry.allQuestions[2].id)
+        assertFalse(engine.adminState().showingQuestion)
+        assertNull(engine.participantState("Sofie").activeQuestion)
+
+        // Reset clears showingQuestion
+        engine.showQuestion()
+        assertTrue(engine.adminState().showingQuestion)
+        engine.resetQuiz()
+        assertFalse(engine.adminState().showingQuestion)
+        assertEquals(QuizRegistry.allQuestions[0].id, engine.adminState().selectedQuestionId)
+    }
 }

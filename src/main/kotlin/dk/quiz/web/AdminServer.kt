@@ -81,6 +81,11 @@ fun Application.configureAdminServer(engine: QuizEngine) {
             call.respond(engine.adminState())
         }
 
+        post("/api/admin/show") {
+            engine.showQuestion()
+            call.respond(engine.adminState())
+        }
+
         post("/api/admin/start") {
             engine.startCurrentQuestion()
             call.respond(engine.adminState())

@@ -29,9 +29,12 @@
   const questionSection = document.getElementById("question-section");
   const questionMeta = document.getElementById("question-meta");
   const questionTitleTag = document.getElementById("question-title-tag");
+  const questionTimerWrap = document.getElementById("question-timer-wrap");
   const questionTimer = document.getElementById("question-timer");
   const questionProgress = document.getElementById("question-progress");
   const questionPrompt = document.getElementById("question-prompt");
+  const optionsWaiting = document.getElementById("options-waiting");
+  const optionsFooterBlock = document.getElementById("options-footer-block");
   const optionsContainer = document.getElementById("options-container");
   const answerError = document.getElementById("answer-error");
 
@@ -130,8 +133,8 @@
       nicknamePill.classList.remove("hidden");
     }
 
-    if (state.isRunning && state.activeQuestion) {
-      renderActiveQuestion(state.activeQuestion);
+    if ((state.isRunning || state.showingQuestion) && state.activeQuestion) {
+      renderActiveQuestion(state.activeQuestion, state.isRunning);
     } else {
       currentQuestionId = null;
       stopCountdown();
@@ -276,20 +279,35 @@
     return "3x2";
   }
 
-  function renderActiveQuestion(q) {
+  function renderActiveQuestion(q, isRunning) {
     rankingSection.classList.add("hidden");
     questionSection.classList.remove("hidden");
     answerError.textContent = "";
 
     questionMeta.textContent = `Question ${q.index + 1} of ${q.totalQuestions}`;
+    questionMeta.className = isRunning ? "pill running" : "pill preview";
     questionTitleTag.textContent = q.title;
 
-    // Only replace prompt HTML when the question changes so images don't flicker on answer clicks
+    // Only replace prompt HTML when the question changes so images don't flicker
+    // when transitioning from prompt-only to running or on answer clicks
     if (currentQuestionId !== q.id) {
       currentQuestionId = q.id;
       questionPrompt.innerHTML = q.promptHtml || "";
       questionPrompt.scrollTop = 0;
     }
+
+    if (!isRunning) {
+      stopCountdown();
+      questionTimerWrap.classList.add("hidden");
+      optionsFooterBlock.classList.add("hidden");
+      optionsWaiting.classList.remove("hidden");
+      optionsContainer.innerHTML = "";
+      return;
+    }
+
+    questionTimerWrap.classList.remove("hidden");
+    optionsWaiting.classList.add("hidden");
+    optionsFooterBlock.classList.remove("hidden");
 
     startCountdown(q.remainingMs, q.durationSeconds * 1000);
 

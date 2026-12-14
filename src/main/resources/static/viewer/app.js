@@ -21,12 +21,16 @@
   const questionSection = document.getElementById("question-section");
   const questionMeta = document.getElementById("question-meta");
   const questionTitleTag = document.getElementById("question-title-tag");
+  const questionTimerWrap = document.getElementById("question-timer-wrap");
   const questionTimer = document.getElementById("question-timer");
   const questionProgress = document.getElementById("question-progress");
   const questionPrompt = document.getElementById("question-prompt");
+  const optionsWaiting = document.getElementById("options-waiting");
+  const optionsFooterBlock = document.getElementById("options-footer-block");
   const optionsContainer = document.getElementById("options-container");
 
   let currentQuestionId = null;
+  let renderedOptionsQuestionId = null;
   let eventSource = null;
   let timerInterval = null;
   let timerAnchor = null;
@@ -62,12 +66,13 @@
   }
 
   function renderState(state) {
-    if (state.isRunning && state.activeQuestion) {
+    if ((state.isRunning || state.showingQuestion) && state.activeQuestion) {
       viewerStatusPill.textContent = `Question ${state.activeQuestion.index + 1} of ${state.activeQuestion.totalQuestions}`;
-      viewerStatusPill.className = "pill running";
-      renderActiveQuestion(state.activeQuestion);
+      viewerStatusPill.className = state.isRunning ? "pill running" : "pill preview";
+      renderActiveQuestion(state.activeQuestion, state.isRunning);
     } else {
       currentQuestionId = null;
+      renderedOptionsQuestionId = null;
       stopCountdown();
       if (state.allQuestionsCompleted) {
         viewerStatusPill.textContent = "Final Results";
@@ -195,18 +200,36 @@
     return "3x2";
   }
 
-  function renderActiveQuestion(q) {
+  function renderActiveQuestion(q, isRunning) {
     rankingSection.classList.add("hidden");
     questionSection.classList.remove("hidden");
 
     questionMeta.textContent = `Question ${q.index + 1} of ${q.totalQuestions}`;
+    questionMeta.className = isRunning ? "pill running" : "pill preview";
     questionTitleTag.textContent = q.title;
 
     if (currentQuestionId !== q.id) {
       currentQuestionId = q.id;
       questionPrompt.innerHTML = q.promptHtml || "";
       questionPrompt.scrollTop = 0;
+    }
 
+    if (!isRunning) {
+      renderedOptionsQuestionId = null;
+      stopCountdown();
+      questionTimerWrap.classList.add("hidden");
+      optionsFooterBlock.classList.add("hidden");
+      optionsWaiting.classList.remove("hidden");
+      optionsContainer.innerHTML = "";
+      return;
+    }
+
+    questionTimerWrap.classList.remove("hidden");
+    optionsWaiting.classList.add("hidden");
+    optionsFooterBlock.classList.remove("hidden");
+
+    if (renderedOptionsQuestionId !== q.id) {
+      renderedOptionsQuestionId = q.id;
       optionsContainer.dataset.grid = gridLayoutForCount(q.options.length);
       optionsContainer.innerHTML = "";
 
