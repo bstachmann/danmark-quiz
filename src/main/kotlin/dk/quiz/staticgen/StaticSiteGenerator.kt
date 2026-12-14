@@ -280,6 +280,10 @@ object StaticSiteGenerator {
         appendLine("      </div>")
         appendLine("    </section>")
         appendLine("  </main>")
+        appendLine()
+        appendLine("  <footer class=\"site-footer\">")
+        appendLine("    <a href=\"impressum.html\">Impressum &amp; Datenschutz</a>")
+        appendLine("  </footer>")
         appendLine("</body>")
         appendLine("</html>")
     }

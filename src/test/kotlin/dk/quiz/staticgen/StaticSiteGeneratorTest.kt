@@ -45,6 +45,10 @@ class StaticSiteGeneratorTest {
 
             val creditAnchors = credits.map { it.anchorId }.toSet()
             assertEquals(credits.size, creditAnchors.size, "Credit anchor IDs must be unique")
+            assertTrue(
+                creditsHtml.contains("""href="impressum.html""""),
+                "Expected credits.html to link to the Impressum & Datenschutz page",
+            )
 
             // Every credit image exists on disk and appears with its anchor in credits.html
             for (credit in credits) {

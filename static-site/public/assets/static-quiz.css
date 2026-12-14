@@ -484,3 +484,40 @@
   border-top: 1px solid var(--border);
   background: var(--surface-subtle);
 }
+
+/* Impressum & Datenschutz page */
+.legal-content {
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.legal-content h1.card-title {
+  margin-top: 28px;
+}
+
+.legal-content h2 {
+  font-size: 1.05rem;
+  margin: 22px 0 6px;
+}
+
+.legal-content p,
+.legal-content ul,
+.legal-content address {
+  margin: 0 0 10px;
+}
+
+.legal-content address {
+  font-style: normal;
+}
+
+.legal-content ul {
+  padding-left: 22px;
+}
+
+.legal-updated {
+  margin-top: 24px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
