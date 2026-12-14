@@ -611,6 +611,20 @@ body {
   padding-right: 4px;
 }
 
+.markdown-content.question-prompt-body h1 {
+  font-size: 1.65rem;
+}
+
+.markdown-content.question-prompt-body h2 {
+  font-size: 1.4rem;
+}
+
+.markdown-content.question-prompt-body p,
+.markdown-content.question-prompt-body li {
+  font-size: 1.25rem;
+  line-height: 1.55;
+}
+
 .options-footer-block {
   flex: 0 0 auto;
   display: flex;
