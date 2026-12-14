@@ -15,8 +15,29 @@ A real-time quiz web application built with **Kotlin**, **Ktor**, and **Gradle**
 ## Running Tests
 
 ```bash
-./gradlew test
+./gradlew check
 ```
+
+## Static Single-User Site (GitHub Pages)
+
+Build the self-contained single-user static site (question metadata JSON, question images, static attribution page, and compiled TypeScript quiz logic) into `build/static-site/`:
+
+```bash
+./gradlew generateStaticSite
+```
+
+Host the generated site locally on port `4000` (automatically builds first if needed; pass `--build` to force a rebuild):
+
+```bash
+./serve-static.sh
+```
+
+Then open:
+
+- **Single-User Quiz**: `http://localhost:4000/`
+- **Image Credits & Attribution**: `http://localhost:4000/credits.html`
+
+Clicking any image during the quiz opens its attribution entry on `credits.html`. A GitHub Actions workflow at `.github/workflows/pages.yml` builds and publishes `build/static-site` to GitHub Pages on pushes to `main`.
 
 ## Features
 

@@ -4,3 +4,6 @@ build/
 .idea/
 *.iml
 out/
+static-site/node_modules/
+static-site/dist/
+static-site/dist-test/
