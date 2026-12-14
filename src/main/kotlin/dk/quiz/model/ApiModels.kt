@@ -109,6 +109,7 @@ data class ParticipantStateDto(
     val serverTimeMs: Long,
     val nickname: String?,
     val isRunning: Boolean,
+    val showingExplanation: Boolean = false,
     val completedCount: Int,
     val totalQuestions: Int,
     val allQuestionsCompleted: Boolean,

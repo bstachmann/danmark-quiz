@@ -191,4 +191,74 @@ class WebRoutesTest {
             scope.cancel()
         }
     }
+
+    @Test
+    fun `viewer routes expose read-only state without interactive endpoints`() = testApplication {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val engine = QuizEngine(QuizRegistry.allQuestions.take(1), scope)
+        application { configureViewerServer(engine) }
+
+        val client = createClient {
+            install(ContentNegotiation) { json(quizJson) }
+        }
+
+        try {
+            // Serve read-only HTML UI, static assets, credits, and question images
+            val htmlRes = client.get("/")
+            assertEquals(HttpStatusCode.OK, htmlRes.status)
+            val htmlBody = htmlRes.bodyAsText()
+            assertTrue(htmlBody.contains("Live View"))
+            assertFalse(htmlBody.contains("join-form"))
+
+            val jsRes = client.get("/static/app.js")
+            assertEquals(HttpStatusCode.OK, jsRes.status)
+            assertTrue(jsRes.bodyAsText().contains("option-readonly"))
+
+            assertEquals(HttpStatusCode.OK, client.get("/shared/styles.css").status)
+            assertEquals(HttpStatusCode.OK, client.get("/credits").status)
+            assertEquals(HttpStatusCode.OK, client.get("/api/credits").status)
+            assertEquals(
+                HttpStatusCode.OK,
+                client.get("/api/questions/${QuizRegistry.allQuestions[0].id}/assets/copenhagen.jpg").status,
+            )
+
+            // Interactive endpoints must not exist on viewer server
+            assertEquals(HttpStatusCode.NotFound, client.post("/api/join").status)
+            assertEquals(HttpStatusCode.NotFound, client.post("/api/answer").status)
+
+            // Idle state before start
+            engine.registerParticipant("Freja")
+            val idleState = client.get("/api/state").body<ParticipantStateDto>()
+            assertNull(idleState.nickname)
+            assertNull(idleState.lastQuestionResult)
+            assertFalse(idleState.isRunning)
+            assertFalse(idleState.allQuestionsCompleted)
+            assertEquals(1, idleState.ranking.size)
+
+            // Running state exposes question & options without selection or personal result
+            val runId = engine.startCurrentQuestion()
+            val runningState = client.get("/api/state").body<ParticipantStateDto>()
+            assertTrue(runningState.isRunning)
+            assertNotNull(runningState.activeQuestion)
+            assertNull(runningState.activeQuestion.selectedOptionIndex)
+            assertTrue(runningState.activeQuestion.options.isNotEmpty())
+
+            // After last question finishes: shows explanation + final ranking, then final-only after nextQuestion()
+            assertTrue(engine.finishRun(runId))
+            val finishedExplain = client.get("/api/state").body<ParticipantStateDto>()
+            assertFalse(finishedExplain.isRunning)
+            assertTrue(finishedExplain.allQuestionsCompleted)
+            assertTrue(finishedExplain.showingExplanation)
+            assertEquals("Final Results", finishedExplain.rankingTitle)
+            assertNotNull(finishedExplain.lastQuestionExplanation)
+            assertNull(finishedExplain.lastQuestionResult)
+
+            engine.nextQuestion()
+            val finalOnly = client.get("/api/state").body<ParticipantStateDto>()
+            assertTrue(finalOnly.allQuestionsCompleted)
+            assertFalse(finalOnly.showingExplanation)
+        } finally {
+            scope.cancel()
+        }
+    }
 }

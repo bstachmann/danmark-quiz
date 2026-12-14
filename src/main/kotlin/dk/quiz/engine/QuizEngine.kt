@@ -346,6 +346,7 @@ class QuizEngine(
             serverTimeMs = now,
             nickname = nickname,
             isRunning = run != null,
+            showingExplanation = run == null && showingExplanation,
             completedCount = completedCount,
             totalQuestions = totalQuestions,
             allQuestionsCompleted = allCompleted,

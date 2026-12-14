@@ -3,6 +3,7 @@
 A real-time quiz web application built with **Kotlin**, **Ktor**, and **Gradle**.
 
 - **Participant UI**: `http://localhost:8080`
+- **Viewer / Share UI** (read-only): `http://localhost:8060`
 - **Admin UI**: `http://localhost:8040`
 
 ## Running the App
@@ -19,8 +20,9 @@ A real-time quiz web application built with **Kotlin**, **Ktor**, and **Gradle**
 
 ## Features
 
-- **Dual Ktor servers** sharing a single live quiz engine:
-  - Port `8080` for participants (nickname stored in `quiz_nickname` cookie, split explanation + ranking list view, active question view with lower-third responsive answer grid).
+- **Three Ktor servers** sharing a single live quiz engine:
+  - Port `8080` for participants (nickname stored in `quiz_nickname` cookie, split explanation + ranking list view, active question view with compact responsive answer grid).
+  - Port `8060` for read-only viewing & screen sharing (no login or interactions; shows the active question with non-clickable options, last question explanation + live ranking between questions, and the final ranking screen when finished).
   - Port `8040` for the admin (question dropdown, configurable question duration slider defaulting to 30s, Start/Cancel control, Reset Quiz with confirmation keeping players active, and live scoreboard matrix with top sum row).
 - **Rich Markdown DSL & per-question images**:
   - Multiline Markdown prompts (`#` title, context paragraphs, relative `![alt](image.jpg)` links, `##` question) and Markdown explanations.

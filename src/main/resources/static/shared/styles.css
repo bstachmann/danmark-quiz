@@ -489,6 +489,10 @@ body {
   grid-template-rows: auto 1fr;
 }
 
+.ranking-split.final-only {
+  grid-template-columns: 1fr;
+}
+
 .result-banner {
   grid-column: 1 / -1;
   display: flex;
@@ -657,6 +661,19 @@ body {
   border-color: var(--primary);
   background: var(--primary-soft);
   box-shadow: 0 0 0 2px rgba(200, 16, 46, 0.14);
+}
+
+.option-btn.option-readonly {
+  cursor: default;
+  pointer-events: none;
+  user-select: none;
+}
+
+.option-btn.option-readonly:hover,
+.option-btn.option-readonly:active {
+  border-color: var(--border);
+  background: var(--surface);
+  transform: none;
 }
 
 .option-thumb {
